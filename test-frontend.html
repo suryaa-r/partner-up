@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Partner Up - Login</title>
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 50px; background: var(--background); }
+        .container { max-width: 400px; margin: 0 auto; background: var(--card-bg); padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--title-text); margin-bottom: 30px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--title-text); }
+        input { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn-login { background: var(--primary-color); color: var(--button-text); }
+        .btn-register { background: var(--primary-color); color: var(--button-text); }
+        .btn-login:hover { background: #d12a47; }
+        .btn-register:hover { background: #d12a47; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .status { text-align: center; margin-bottom: 20px; padding: 10px; border-radius: 5px; }
+        .connected { background: #d4edda; color: #155724; }
+        .disconnected { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Partner Up</h1>
+        
+        <div id="status" class="status">Checking backend...</div>
+        
+        <div class="form-group">
+            <label>Create Account</label>
+            <input type="text" id="name" placeholder="Full Name">
+            <input type="email" id="email" placeholder="Email">
+            <input type="tel" id="regPhone" placeholder="Phone Number">
+            <input type="password" id="regPassword" placeholder="Password">
+            <button class="btn-register" onclick="sendPhoneOTP()" id="registerBtn">Send OTP</button>
+        </div>
+        
+        <div class="form-group" id="otpSection" style="display: none;">
+            <label>Enter OTP sent to your phone</label>
+            <div style="display: flex; gap: 5px; justify-content: center; margin: 10px 0;">
+                <input type="text" id="otp1" maxlength="1" style="width: 40px; height: 40px; text-align: center; font-size: 18px;" oninput="moveNext(this, 'otp2')">
+                <input type="text" id="otp2" maxlength="1" style="width: 40px; height: 40px; text-align: center; font-size: 18px;" oninput="moveNext(this, 'otp3')">
+                <input type="text" id="otp3" maxlength="1" style="width: 40px; height: 40px; text-align: center; font-size: 18px;" oninput="moveNext(this, 'otp4')">
+                <input type="text" id="otp4" maxlength="1" style="width: 40px; height: 40px; text-align: center; font-size: 18px;" oninput="moveNext(this, 'otp5')">
+                <input type="text" id="otp5" maxlength="1" style="width: 40px; height: 40px; text-align: center; font-size: 18px;" oninput="moveNext(this, 'otp6')">
+                <input type="text" id="otp6" maxlength="1" style="width: 40px; height: 40px; text-align: center; font-size: 18px;" oninput="verifyPhoneOTP()">
+            </div>
+            <button class="btn-register" onclick="verifyPhoneOTP()" id="verifyBtn">Verify & Create Account</button>
+            <p style="text-align: center; font-size: 12px; margin-top: 10px;">
+                <span id="timer">Resend in 60s</span> | 
+                <a href="#" onclick="resendPhoneOTP()" id="resendLink" style="display: none;">Resend OTP</a>
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label>Login</label>
+            <input type="tel" id="phone" placeholder="Phone Number" value="+1234567890">
+            <input type="password" id="password" placeholder="Password" value="password123">
+            <button class="btn-login" onclick="login()">Login</button>
+        </div>
+        
+        <div id="result"></div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        // Use API URL from config
+        const API_URL = CONFIG.API_URL;
+        console.log('Using API URL:', API_URL);
+
+        async function checkBackend() {
+            try {
+                const response = await fetch(`${API_URL}/health`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const status = document.getElementById('status');
+                if (response.ok) {
+                    const data = await response.json();
+                    status.textContent = `✅ Backend Connected - ${data.status}`;
+                    status.className = 'status connected';
+                } else {
+                    status.textContent = `❌ Backend Error - Status ${response.status}`;
+                    status.className = 'status disconnected';
+                }
+            } catch (error) {
+                const status = document.getElementById('status');
+                status.textContent = '❌ Backend Connection Required - App Cannot Function';
+                status.className = 'status disconnected';
+            }
+        }
+
+        let otpTimer = 60;
+        let timerInterval = null;
+        
+        async function sendPhoneOTP() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('regPhone').value;
+            const password = document.getElementById('regPassword').value;
+            
+            if (!name || !email || !phone || !password) {
+                showResult('Please fill all fields', 'error');
+                return;
+            }
+            
+            if (phone.length < 10) {
+                showResult('Please enter a valid phone number', 'error');
+                return;
+            }
+            
+            document.getElementById('registerBtn').disabled = true;
+            document.getElementById('registerBtn').textContent = 'Sending OTP...';
+            
+            try {
+                const response = await fetch(`${API_URL}/otp/send-phone`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        phone: phone,
+                        purpose: 'registration'
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('otpSection').style.display = 'block';
+                    document.getElementById('registerBtn').style.display = 'none';
+                    startTimer();
+                    showResult('📱 OTP sent to your phone number', 'success');
+                    document.getElementById('otp1').focus();
+                } else {
+                    throw new Error(data.error || 'Failed to send OTP');
+                }
+            } catch (error) {
+                console.error('Send OTP error:', error);
+                showResult('❌ Backend connection failed. Please ensure the server is running and try again.', 'error');
+                document.getElementById('registerBtn').disabled = false;
+                document.getElementById('registerBtn').textContent = 'Send OTP';
+            }
+        }
+        
+        function moveNext(current, nextId) {
+            if (current.value.length === 1 && nextId) {
+                document.getElementById(nextId).focus();
+            }
+        }
+        
+        async function verifyPhoneOTP() {
+            let otp = '';
+            for (let i = 1; i <= 6; i++) {
+                const digit = document.getElementById(`otp${i}`).value;
+                if (!digit) {
+                    showResult('Please enter complete OTP', 'error');
+                    return;
+                }
+                otp += digit;
+            }
+            
+            document.getElementById('verifyBtn').disabled = true;
+            document.getElementById('verifyBtn').textContent = 'Verifying...';
+            
+            try {
+                const phone = document.getElementById('regPhone').value;
+                
+                // First verify OTP
+                const otpResponse = await fetch(`${API_URL}/otp/verify-phone`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        phone: phone,
+                        otp: otp,
+                        purpose: 'registration'
+                    })
+                });
+                
+                if (!otpResponse.ok) {
+                    throw new Error(`OTP verification failed: ${otpResponse.status}`);
+                }
+                
+                const otpData = await otpResponse.json();
+                
+                if (!otpResponse.ok || !otpData.success) {
+                    throw new Error(otpData.error || 'Invalid OTP');
+                }
+                
+                // If OTP verified, create account
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('regPassword').value;
+                
+                const registerResponse = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        name, 
+                        email, 
+                        phone, 
+                        password,
+                        phoneVerified: true
+                    })
+                });
+                
+                const registerData = await registerResponse.json();
+                
+                if (registerResponse.ok && registerData.success) {
+                    showResult('✅ Account created successfully! You can now login.', 'success');
+                    // Clear form
+                    document.getElementById('name').value = '';
+                    document.getElementById('email').value = '';
+                    document.getElementById('regPhone').value = '';
+                    document.getElementById('regPassword').value = '';
+                    document.getElementById('otpSection').style.display = 'none';
+                    document.getElementById('registerBtn').style.display = 'block';
+                    document.getElementById('registerBtn').disabled = false;
+                    document.getElementById('registerBtn').textContent = 'Send OTP';
+                } else {
+                    throw new Error(registerData.error || 'Registration failed');
+                }
+                
+            } catch (error) {
+                showResult(`❌ ${error.message}`, 'error');
+                document.getElementById('verifyBtn').disabled = false;
+                document.getElementById('verifyBtn').textContent = 'Verify & Create Account';
+                // Clear OTP fields
+                for (let i = 1; i <= 6; i++) {
+                    document.getElementById(`otp${i}`).value = '';
+                }
+                document.getElementById('otp1').focus();
+            }
+        }
+        
+        function startTimer() {
+            otpTimer = 60;
+            const timerElement = document.getElementById('timer');
+            const resendLink = document.getElementById('resendLink');
+            
+            timerInterval = setInterval(() => {
+                otpTimer--;
+                timerElement.textContent = `Resend in ${otpTimer}s`;
+                
+                if (otpTimer <= 0) {
+                    clearInterval(timerInterval);
+                    timerElement.style.display = 'none';
+                    resendLink.style.display = 'inline';
+                }
+            }, 1000);
+        }
+        
+        async function resendPhoneOTP() {
+            const phone = document.getElementById('regPhone').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/otp/send-phone`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        phone: phone,
+                        purpose: 'registration'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    showResult('📱 OTP resent successfully', 'success');
+                    document.getElementById('timer').style.display = 'inline';
+                    document.getElementById('resendLink').style.display = 'none';
+                    startTimer();
+                } else {
+                    throw new Error(data.error || 'Failed to resend OTP');
+                }
+            } catch (error) {
+                showResult(`❌ ${error.message}`, 'error');
+            }
+        }
+
+        async function login() {
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            
+            if (!phone || !password) {
+                showResult('Please enter phone and password', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    localStorage.setItem('token', data.data.token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    showResult('✅ Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    showResult(`❌ ${data.error || 'Login failed'}`, 'error');
+                }
+            } catch (error) {
+                showResult('❌ Backend connection failed. Please ensure the server is running and connected.', 'error');
+            }
+        }
+
+        function showResult(message, type) {
+            const result = document.getElementById('result');
+            result.textContent = message;
+            result.className = `result ${type}`;
+        }
+
+        window.onload = checkBackend;
+        setInterval(checkBackend, 5000);
+    </script>
+</body>
+</html>

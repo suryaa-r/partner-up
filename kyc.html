@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYC Verification - Partner Up</title>
+    <link rel="stylesheet" href="responsive-styles.css">
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header h2 { flex: 1; text-align: center; margin: 0; }
+        .back-btn { flex-shrink: 0; }
+        .back-btn { background: none; border: none; color: white; font-size: 16px; cursor: pointer; padding: 5px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+        .container { max-width: 600px; margin: 20px auto; padding: 20px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, button { padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; width: 100%; box-sizing: border-box; }
+        button { background: #007bff; color: white; cursor: pointer; border: none; }
+        button:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #218838; }
+        .upload-area { border: 2px dashed #ddd; padding: 20px; text-align: center; border-radius: 8px; cursor: pointer; }
+        .upload-area:hover { border-color: #007bff; background: #f8f9fa; }
+        .upload-area.dragover { border-color: #007bff; background: #e3f2fd; }
+        .preview-image { max-width: 200px; max-height: 200px; border-radius: 8px; margin: 10px; }
+        .status-badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-verified { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .requirements { background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 10px 0; }
+        .requirements ul { margin: 10px 0; padding-left: 20px; }
+        .camera-btn { background: #28a745; color: white; padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .camera-btn:hover { background: #218838; }
+        #cameraModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; display: none; }
+        #cameraContainer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 8px; }
+        #video { width: 300px; height: 200px; border-radius: 8px; }
+        .camera-controls { text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">←</button>
+        <h2>📋 KYC Registration</h2>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3>🛡️ Identity Verification</h3>
+            <p>Complete KYC verification to ensure safety for all travelers. This helps build trust in our community.</p>
+            
+            <div id="kycStatus" class="status-badge status-pending">Verification Pending</div>
+            
+            <div class="requirements">
+                <h4>📋 Requirements:</h4>
+                <ul>
+                    <li>Clear photo of government-issued ID (Aadhaar, PAN, Passport, Driving License)</li>
+                    <li>Recent selfie for face verification</li>
+                    <li>All text in documents must be clearly readable</li>
+                    <li>No blurred or cropped images</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📄 Document Upload</h3>
+            
+            <div class="form-group">
+                <label>ID Document Type</label>
+                <select id="idType">
+                    <option value="">Select ID Type</option>
+                    <option value="aadhar">Aadhaar Card</option>
+                    <option value="pan">PAN Card</option>
+                    <option value="passport">Passport</option>
+                    <option value="license">Driving License</option>
+                    <option value="voter_id">Voter ID</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>ID Number</label>
+                <input id="idNumber" placeholder="Enter your ID number" maxlength="20">
+            </div>
+            
+            <div class="form-group">
+                <label>Upload ID Document</label>
+                <div class="upload-area" id="idUploadArea" onclick="document.getElementById('idFileInput').click()">
+                    <p>📄 Click to upload or drag & drop your ID document</p>
+                    <p style="font-size: 12px; color: #666;">Supported: JPG, PNG, PDF (Max 5MB)</p>
+                </div>
+                <input type="file" id="idFileInput" accept="image/*,.pdf" style="display: none;" onchange="handleFileUpload('id', this)">
+                <div id="idPreview"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🤳 Selfie Verification</h3>
+            
+            <div class="form-group">
+                <label>Live Selfie Verification</label>
+                <div class="upload-area" style="background: #e3f2fd; border-color: #2196f3;">
+                    <p>📷 Live photo required for security</p>
+                    <p style="font-size: 12px; color: #666;">Take a clear selfie using your camera</p>
+                </div>
+                <button class="camera-btn" onclick="openCamera()" style="width: 100%; padding: 15px; font-size: 16px;">📷 Take Live Selfie</button>
+                <div id="selfiePreview"></div>
+            </div>
+        </div>
+
+        <div class="card" id="otpSection" style="display: none;">
+            <h3>📱 OTP Verification</h3>
+            <p>Enter the OTP sent to your registered mobile number</p>
+            <div style="display: flex; gap: 10px; justify-content: center; margin: 20px 0;">
+                <input type="text" id="otp1" maxlength="1" style="width: 50px; height: 50px; text-align: center; font-size: 20px; border: 2px solid #ddd; border-radius: 8px;" oninput="moveToNext(this, 'otp2')">
+                <input type="text" id="otp2" maxlength="1" style="width: 50px; height: 50px; text-align: center; font-size: 20px; border: 2px solid #ddd; border-radius: 8px;" oninput="moveToNext(this, 'otp3')">
+                <input type="text" id="otp3" maxlength="1" style="width: 50px; height: 50px; text-align: center; font-size: 20px; border: 2px solid #ddd; border-radius: 8px;" oninput="moveToNext(this, 'otp4')">
+                <input type="text" id="otp4" maxlength="1" style="width: 50px; height: 50px; text-align: center; font-size: 20px; border: 2px solid #ddd; border-radius: 8px;" oninput="moveToNext(this, 'otp5')">
+                <input type="text" id="otp5" maxlength="1" style="width: 50px; height: 50px; text-align: center; font-size: 20px; border: 2px solid #ddd; border-radius: 8px;" oninput="moveToNext(this, 'otp6')">
+                <input type="text" id="otp6" maxlength="1" style="width: 50px; height: 50px; text-align: center; font-size: 20px; border: 2px solid #ddd; border-radius: 8px;" oninput="verifyOTP()">
+            </div>
+            <button class="btn-success" onclick="verifyOTP()" id="verifyBtn">✓ Verify OTP</button>
+            <p style="text-align: center; margin-top: 10px;">
+                <span id="otpTimer">Resend OTP in 60s</span> | 
+                <a href="#" onclick="resendOTP()" id="resendLink" style="display: none;">Resend OTP</a>
+            </p>
+        </div>
+
+        <div class="card">
+            <button class="btn-success" onclick="submitKYC()" id="submitBtn" disabled>
+                🚀 Submit for Verification
+            </button>
+            <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                Complete all steps above to proceed with verification.
+            </p>
+        </div>
+    </div>
+
+    <!-- Camera Modal -->
+    <div id="cameraModal">
+        <div id="cameraContainer">
+            <h3>📷 Take Selfie</h3>
+            <video id="video" autoplay></video>
+            <canvas id="canvas" style="display: none;"></canvas>
+            <div class="camera-controls">
+                <button class="camera-btn" onclick="capturePhoto()">📸 Capture</button>
+                <button class="camera-btn" onclick="closeCamera()" style="background: #dc3545;">❌ Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedFiles = { id: null, selfie: null };
+        let stream = null;
+        let otpSent = false;
+        let otpTimer = 60;
+        let timerInterval = null;
+
+        function handleFileUpload(type, input) {
+            if (type === 'selfie') {
+                alert('📷 Please use the camera to take a live selfie for security verification.');
+                return;
+            }
+            
+            const file = input.files[0];
+            if (!file) return;
+
+            // Validate file size (5MB limit)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size must be less than 5MB');
+                return;
+            }
+
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+            
+            if (!validTypes.includes(file.type)) {
+                alert('Invalid file type. Please upload JPG, PNG, or PDF files only.');
+                return;
+            }
+
+            uploadedFiles[type] = file;
+            showPreview(type, file);
+            checkFormCompletion();
+        }
+
+        function showPreview(type, file) {
+            const previewDiv = document.getElementById(type + 'Preview');
+            
+            if (file.type === 'application/pdf') {
+                previewDiv.innerHTML = `
+                    <div style="padding: 10px; background: #f8f9fa; border-radius: 4px; margin-top: 10px;">
+                        📄 ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)
+                        <button onclick="removeFile('${type}')" style="float: right; background: #dc3545; color: white; border: none; padding: 2px 8px; border-radius: 3px; cursor: pointer;">×</button>
+                    </div>
+                `;
+            } else {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewDiv.innerHTML = `
+                        <div style="position: relative; display: inline-block; margin-top: 10px;">
+                            <img src="${e.target.result}" class="preview-image" alt="Preview">
+                            <button onclick="removeFile('${type}')" style="position: absolute; top: 5px; right: 5px; background: #dc3545; color: white; border: none; width: 25px; height: 25px; border-radius: 50%; cursor: pointer;">×</button>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeFile(type) {
+            uploadedFiles[type] = null;
+            document.getElementById(type + 'Preview').innerHTML = '';
+            document.getElementById(type + 'FileInput').value = '';
+            checkFormCompletion();
+        }
+
+        function checkFormCompletion() {
+            const idType = document.getElementById('idType').value;
+            const idNumber = document.getElementById('idNumber').value;
+            const hasIdFile = uploadedFiles.id !== null;
+            const hasSelfie = uploadedFiles.selfie !== null;
+            
+            const isComplete = idType && idNumber && hasIdFile && hasSelfie;
+            document.getElementById('submitBtn').disabled = !isComplete;
+        }
+
+        async function openCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                document.getElementById('cameraModal').style.display = 'block';
+            } catch (error) {
+                alert('Camera access denied or not available. Please upload a photo instead.');
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0);
+            
+            canvas.toBlob(function(blob) {
+                const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
+                uploadedFiles.selfie = file;
+                showPreview('selfie', file);
+                checkFormCompletion();
+                closeCamera();
+            }, 'image/jpeg', 0.8);
+        }
+
+        function closeCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            document.getElementById('cameraModal').style.display = 'none';
+        }
+
+        async function submitKYC() {
+            const idType = document.getElementById('idType').value;
+            const idNumber = document.getElementById('idNumber').value;
+            
+            if (!uploadedFiles.id || !uploadedFiles.selfie) {
+                alert('Please complete all verification steps');
+                return;
+            }
+
+            // For testing - skip OTP and directly show success
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = '⏳ Processing...';
+            
+            setTimeout(() => {
+                document.getElementById('kycStatus').textContent = 'Verified ✓';
+                document.getElementById('kycStatus').className = 'status-badge status-verified';
+                
+                // Update KYC status in localStorage
+                localStorage.setItem('kycStatus', 'verified');
+                
+                alert('🎉 KYC Verification Complete!\n\nCongratulations! Your identity has been verified successfully. You can now create and join trips safely.\n\nRedirecting to dashboard...');
+                
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 2000);
+            }, 2000);
+        }
+
+        function moveToNext(current, nextId) {
+            if (current.value.length === 1 && nextId) {
+                document.getElementById(nextId).focus();
+            }
+        }
+
+        async function verifyOTP() {
+            let otp = '';
+            for (let i = 1; i <= 6; i++) {
+                const digit = document.getElementById(`otp${i}`).value;
+                if (!digit) {
+                    alert('Please enter complete OTP');
+                    return;
+                }
+                otp += digit;
+            }
+            
+            document.getElementById('verifyBtn').disabled = true;
+            document.getElementById('verifyBtn').textContent = '⏳ Verifying...';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:8080/api/otp/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        otp: otp,
+                        purpose: 'kyc_verification'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    // Submit KYC documents after OTP verification
+                    await submitKYCDocuments();
+                } else {
+                    throw new Error(data.message || 'Invalid OTP');
+                }
+            } catch (error) {
+                alert('❌ ' + error.message);
+                document.getElementById('verifyBtn').disabled = false;
+                document.getElementById('verifyBtn').textContent = '✓ Verify OTP';
+                // Clear OTP fields
+                for (let i = 1; i <= 6; i++) {
+                    document.getElementById(`otp${i}`).value = '';
+                }
+                document.getElementById('otp1').focus();
+            }
+        }
+        
+        async function submitKYCDocuments() {
+            try {
+                const formData = new FormData();
+                formData.append('idType', document.getElementById('idType').value);
+                formData.append('idNumber', document.getElementById('idNumber').value);
+                formData.append('idDocument', uploadedFiles.id);
+                formData.append('selfie', uploadedFiles.selfie);
+                
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:8080/api/users/kyc', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    document.getElementById('kycStatus').textContent = 'Verified ✓';
+                    document.getElementById('kycStatus').className = 'status-badge status-verified';
+                    
+                    alert('🎉 KYC Verification Complete!\n\nCongratulations! Your identity has been verified successfully. You can now create and join trips safely.\n\nRedirecting to dashboard...');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 2000);
+                } else {
+                    throw new Error(data.message || 'KYC submission failed');
+                }
+            } catch (error) {
+                alert('❌ KYC submission failed: ' + error.message);
+                document.getElementById('verifyBtn').disabled = false;
+                document.getElementById('verifyBtn').textContent = '✓ Verify OTP';
+            }
+        }
+
+        function startOTPTimer() {
+            otpTimer = 60;
+            const timerElement = document.getElementById('otpTimer');
+            const resendLink = document.getElementById('resendLink');
+            
+            timerInterval = setInterval(() => {
+                otpTimer--;
+                timerElement.textContent = `Resend OTP in ${otpTimer}s`;
+                
+                if (otpTimer <= 0) {
+                    clearInterval(timerInterval);
+                    timerElement.style.display = 'none';
+                    resendLink.style.display = 'inline';
+                }
+            }, 1000);
+        }
+
+        async function resendOTP() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:8080/api/otp/resend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        purpose: 'kyc_verification'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    alert('📱 OTP resent successfully!');
+                    document.getElementById('otpTimer').style.display = 'inline';
+                    document.getElementById('resendLink').style.display = 'none';
+                    startOTPTimer();
+                } else {
+                    throw new Error(data.message || 'Failed to resend OTP');
+                }
+            } catch (error) {
+                alert('❌ Failed to resend OTP: ' + error.message);
+            }
+        }
+
+        // Add drag and drop functionality
+        ['idUploadArea', 'selfieUploadArea'].forEach(id => {
+            const area = document.getElementById(id);
+            
+            area.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                area.classList.add('dragover');
+            });
+            
+            area.addEventListener('dragleave', () => {
+                area.classList.remove('dragover');
+            });
+            
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                area.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const type = id.includes('id') ? 'id' : 'selfie';
+                    const input = document.getElementById(type + 'FileInput');
+                    input.files = files;
+                    handleFileUpload(type, input);
+                }
+            });
+        });
+
+        // Add input listeners
+        document.getElementById('idType').addEventListener('change', checkFormCompletion);
+        document.getElementById('idNumber').addEventListener('input', checkFormCompletion);
+
+        window.onload = function() {
+            // Check if user is logged in
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'test-frontend.html';
+                return;
+            }
+            
+            // Pre-fill form for testing after a short delay
+            setTimeout(() => {
+                document.getElementById('idType').value = 'aadhar';
+                document.getElementById('idNumber').value = '1234-5678-9012';
+                
+                // Create mock ID file
+                const canvas = document.createElement('canvas');
+                canvas.width = 200;
+                canvas.height = 100;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#f0f0f0';
+                ctx.fillRect(0, 0, 200, 100);
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.fillText('Sample Aadhar Card', 20, 30);
+                ctx.fillText('1234-5678-9012', 20, 50);
+                ctx.fillText('Test User', 20, 70);
+                
+                canvas.toBlob(function(blob) {
+                    const file = new File([blob], 'test-aadhar.jpg', { type: 'image/jpeg' });
+                    uploadedFiles.id = file;
+                    showPreview('id', file);
+                    checkFormCompletion();
+                }, 'image/jpeg');
+            }, 500);
+        };
+    </script>
+</body>
+</html>

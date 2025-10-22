@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Partner Up - Connection Test</title>
+    <style>
+        body { font-family: Arial; margin: 50px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        .test-section { margin: 20px 0; padding: 20px; border: 2px solid #e0e0e0; border-radius: 8px; }
+        .status { padding: 10px; border-radius: 5px; margin: 10px 0; text-align: center; font-weight: bold; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .pending { background: #fff3cd; color: #856404; }
+        button { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; background: #007bff; color: white; }
+        button:hover { background: #0056b3; }
+        .result { background: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 5px; font-family: monospace; white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
+        .config-section { background: #e9ecef; padding: 15px; border-radius: 5px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Partner Up - Connection Test</h1>
+        
+        <div class="config-section">
+            <h3>Current Configuration</h3>
+            <div id="currentConfig">Loading...</div>
+            <button onclick="updateConfig()">Update API URL</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>🌐 Backend Connection Test</h3>
+            <div id="connectionStatus" class="status pending">Not tested</div>
+            <button onclick="testConnection()">Test Connection</button>
+            <button onclick="testHealth()">Test Health Endpoint</button>
+            <div id="connectionResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔐 Authentication Test</h3>
+            <div id="authStatus" class="status pending">Not tested</div>
+            <button onclick="testLogin()">Test Login</button>
+            <button onclick="testRegister()">Test Register</button>
+            <div id="authResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🚀 Quick Actions</h3>
+            <button onclick="openApp()">Open Main App</button>
+            <button onclick="openDashboard()">Open Dashboard</button>
+            <button onclick="clearStorage()">Clear Local Storage</button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        let API_URL = CONFIG.API_URL;
+
+        function updateStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `status ${type}`;
+        }
+
+        function showResult(elementId, content) {
+            const element = document.getElementById(elementId);
+            element.textContent = content;
+            element.style.display = 'block';
+        }
+
+        function updateConfig() {
+            const newUrl = prompt('Enter new API URL:', API_URL);
+            if (newUrl && newUrl !== API_URL) {
+                API_URL = newUrl;
+                document.getElementById('currentConfig').innerHTML = `
+                    <strong>API URL:</strong> ${API_URL}<br>
+                    <small>Note: This change is temporary. To make it permanent, edit config.js</small>
+                `;
+                updateStatus('connectionStatus', 'Configuration updated - test connection', 'pending');
+            }
+        }
+
+        async function testConnection() {
+            updateStatus('connectionStatus', 'Testing connection...', 'pending');
+            
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                
+                const response = await fetch(API_URL.replace('/api', ''), {
+                    method: 'GET',
+                    signal: controller.signal
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (response.ok) {
+                    updateStatus('connectionStatus', 'Connection successful', 'success');
+                    showResult('connectionResult', `✅ Connected to: ${API_URL}\nStatus: ${response.status}\nResponse: OK`);
+                } else {
+                    updateStatus('connectionStatus', `Connection failed - Status ${response.status}`, 'error');
+                    showResult('connectionResult', `❌ Connection failed\nStatus: ${response.status}\nURL: ${API_URL}`);
+                }
+            } catch (error) {
+                updateStatus('connectionStatus', 'Connection failed', 'error');
+                showResult('connectionResult', `❌ Connection Error:\n${error.message}\n\nURL: ${API_URL}\n\nPossible issues:\n- Backend server not running\n- Wrong URL\n- CORS issues\n- Network problems`);
+            }
+        }
+
+        async function testHealth() {
+            updateStatus('connectionStatus', 'Testing health endpoint...', 'pending');
+            
+            try {
+                const response = await fetch(`${API_URL}/health`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateStatus('connectionStatus', 'Health check passed', 'success');
+                    showResult('connectionResult', `✅ Health Check Success:\n${JSON.stringify(data, null, 2)}`);
+                } else {
+                    updateStatus('connectionStatus', 'Health check failed', 'error');
+                    showResult('connectionResult', `❌ Health Check Failed:\nStatus: ${response.status}\n${JSON.stringify(data, null, 2)}`);
+                }
+            } catch (error) {
+                updateStatus('connectionStatus', 'Health check error', 'error');
+                showResult('connectionResult', `❌ Health Check Error:\n${error.message}`);
+            }
+        }
+
+        async function testLogin() {
+            updateStatus('authStatus', 'Testing login...', 'pending');
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: '+1234567890',
+                        password: 'password123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    updateStatus('authStatus', 'Login test passed', 'success');
+                    showResult('authResult', `✅ Login Success:\n${JSON.stringify(data, null, 2)}`);
+                    
+                    // Save token for testing
+                    if (data.data && data.data.token) {
+                        localStorage.setItem('token', data.data.token);
+                    }
+                } else {
+                    updateStatus('authStatus', 'Login test failed', 'error');
+                    showResult('authResult', `❌ Login Failed:\nStatus: ${response.status}\n${JSON.stringify(data, null, 2)}`);
+                }
+            } catch (error) {
+                updateStatus('authStatus', 'Login test error', 'error');
+                showResult('authResult', `❌ Login Error:\n${error.message}`);
+            }
+        }
+
+        async function testRegister() {
+            updateStatus('authStatus', 'Testing registration...', 'pending');
+            
+            const testUser = {
+                name: 'Test User ' + Date.now(),
+                email: `test${Date.now()}@example.com`,
+                phone: `+123456${Date.now().toString().slice(-4)}`,
+                password: 'password123'
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testUser)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    updateStatus('authStatus', 'Registration test passed', 'success');
+                    showResult('authResult', `✅ Registration Success:\n${JSON.stringify(data, null, 2)}`);
+                } else {
+                    updateStatus('authStatus', 'Registration test failed', 'error');
+                    showResult('authResult', `❌ Registration Failed:\nStatus: ${response.status}\n${JSON.stringify(data, null, 2)}`);
+                }
+            } catch (error) {
+                updateStatus('authStatus', 'Registration test error', 'error');
+                showResult('authResult', `❌ Registration Error:\n${error.message}`);
+            }
+        }
+
+        function openApp() {
+            window.open('test-frontend.html', '_blank');
+        }
+
+        function openDashboard() {
+            window.open('dashboard.html', '_blank');
+        }
+
+        function clearStorage() {
+            localStorage.clear();
+            alert('Local storage cleared');
+        }
+
+        // Initialize
+        window.onload = function() {
+            document.getElementById('currentConfig').innerHTML = `
+                <strong>API URL:</strong> ${API_URL}<br>
+                <strong>App Name:</strong> ${CONFIG.APP_NAME}<br>
+                <strong>Version:</strong> ${CONFIG.VERSION}
+            `;
+        };
+    </script>
+</body>
+</html>

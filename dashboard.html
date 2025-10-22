@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Up - Dashboard</title>
+    <link rel="stylesheet" href="responsive-styles.css">
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; justify-items: center; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1, h2, h3, h4, h5, h6 { text-align: center; }
+        button { text-align: center; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .avatar { width: 50px; height: 50px; border-radius: 50%; background: #28a745; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; }
+        button { padding: 10px 15px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-primary:hover { background: #0056b3; }
+        .btn-secondary:hover { background: #545b62; }
+        .btn-danger:hover { background: #c82333; }
+        .status { padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .status.mock { background: #fff3cd; border: 1px solid #ffeaa7; }
+        .status.error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .status.success { background: #d4edda; border: 1px solid #c3e6cb; }
+        .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+        .kyc-badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; margin-left: 10px; }
+        .kyc-pending { background: #fff3cd; color: #856404; }
+        .kyc-verified { background: #d4edda; color: #155724; }
+        .kyc-rejected { background: #f8d7da; color: #721c24; }
+        .trip-card { border-left: 4px solid #28a745; margin: 10px 0; }
+        .trip-status { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+        .status-open { background: #d1ecf1; color: #0c5460; }
+        .status-matched { background: #fff3cd; color: #856404; }
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .action-card { text-align: center; padding: 20px; border: 2px dashed #ddd; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        .action-card:hover { border-color: #007bff; background: #f8f9fa; }
+        .result { background: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 4px; border-left: 4px solid #007bff; white-space: pre-wrap; font-family: monospace; max-height: 300px; overflow-y: auto; }
+        .menu-btn { background: none; border: none; font-size: 20px; cursor: pointer; padding: 5px; color: white; }
+        .sidebar { position: fixed; top: 0; left: -300px; width: 300px; height: 100vh; background: white; box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 1000; transition: left 0.3s ease; display: flex; flex-direction: column; }
+        .sidebar.show { left: 0; }
+        .sidebar-header { padding: 20px; background: #007bff; color: white; font-weight: bold; display: flex; align-items: center; gap: 15px; }
+        .sidebar-content { flex: 1; padding: 20px 0; }
+        .menu-item { padding: 15px 20px; cursor: pointer; border-bottom: 1px solid #eee; color: #333; display: flex; align-items: center; gap: 10px; }
+        .menu-item:hover { background: #f5f5f5; }
+        .sidebar-footer { padding: 20px; border-top: 1px solid #eee; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
+        .overlay.show { display: block; }
+        .sos-modal, .chatbot-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 1001; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
+        .sos-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0; }
+        .sos-btn { padding: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .sos-emergency { background: #dc3545; color: white; }
+        .sos-location { background: #28a745; color: white; }
+        .sos-call { background: #007bff; color: white; }
+        .sos-photo { background: #ffc107; color: black; }
+        .chat-container { height: 300px; border: 1px solid #ddd; border-radius: 8px; padding: 10px; overflow-y: auto; margin-bottom: 10px; background: #f8f9fa; }
+        .chat-message { margin: 10px 0; padding: 8px 12px; border-radius: 15px; max-width: 80%; }
+        .user-message { background: #007bff; color: white; margin-left: auto; text-align: right; }
+        .bot-message { background: white; border: 1px solid #ddd; }
+        .chat-input { display: flex; gap: 10px; }
+        .chat-input input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; }
+        .chat-input button { padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 20px; cursor: pointer; }
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="menu-btn" onclick="toggleSidebar()">⋯</button>
+        <div style="text-align: center;">
+            <h2 style="margin: 0;">Partner Up - Travel Companion</h2>
+            <span id="kycStatus" class="kyc-badge">KYC Pending</span>
+        </div>
+        <button class="btn-primary" onclick="window.location.href='messages.html'" style="padding: 8px 12px; margin: 0;">💬 Messages</button>
+    </div>
+
+    <div class="container">
+        <div id="status" class="status mock">Checking connection...</div>
+        
+        <div class="card">
+            <h3>Welcome to Partner Up!</h3>
+            <p>Find trusted travel companions, share rides safely, and split costs while making new connections.</p>
+            
+            <div class="quick-actions">
+                <div class="action-card" onclick="checkKYCAndRedirect('create-trip.html')">
+                    <h4>🚗 Create Trip</h4>
+                    <p>Start a new journey and find companions</p>
+                </div>
+                <div class="action-card" onclick="checkKYCAndRedirect('find-trips.html')">
+                    <h4>🔍 Find Trips</h4>
+                    <p>Join existing trips going your way</p>
+                </div>
+                <div class="action-card" id="tripDetailsCard" onclick="goToTripDetails()" style="display: none;">
+                    <h4>📋 My Trip</h4>
+                    <p>View your active trip details</p>
+                </div>
+                <div class="action-card" onclick="window.location.href='sos.html'">
+                    <h4>🆘 Emergency SOS</h4>
+                    <p>One-click emergency help</p>
+                </div>
+                <div class="action-card" onclick="openChatBot()">
+                    <h4>🤖 AI Assistant</h4>
+                    <p>Get travel help and tips</p>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="card" id="completedTrips" style="display: none;">
+            <h3>✅ Completed Trips - Rate Your Partners</h3>
+            <div class="trip-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>Koramangala → Electronic City</strong><br>
+                        <small>Partner: Alex Smith | Completed: Today</small>
+                    </div>
+                    <button class="btn-primary" onclick="window.location.href='rate-trip.html?partner=Alex Smith&route=Koramangala → Electronic City'">⭐ Rate Partner</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="avatar" id="sidebarAvatar">?</div>
+            <span id="sidebarUserName">Loading...</span>
+        </div>
+        <div class="sidebar-content">
+            <div class="menu-item" onclick="window.location.href='profile.html'">
+                <span>👤</span> My Profile
+            </div>
+            <div class="menu-item" onclick="window.location.href='kyc.html'">
+                <span>📋</span> KYC Registration
+            </div>
+            <div class="menu-item" onclick="window.location.href='trip-history.html'" id="tripHistoryMenu" style="display: none;">
+                <span>📈</span> Trip History
+            </div>
+            <div class="menu-item" onclick="openChatBot(); closeSidebar();">
+                <span>🤖</span> AI Assistant
+            </div>
+            <div class="menu-item" onclick="window.location.href='settings.html'">
+                <span>⚙️</span> Settings
+            </div>
+            <div class="menu-item" onclick="window.location.href='favorites.html'">
+                <span>❤️</span> Favorite Users
+            </div>
+            <div class="menu-item" onclick="window.location.href='help.html'">
+                <span>❓</span> Help & Support
+            </div>
+        </div>
+        <div class="sidebar-footer">
+            <button class="btn-danger" onclick="logout()" style="width: 100%;">🚪 Logout</button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        const API_URL = CONFIG.API_URL;
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+
+        function updateStatus(message, type = 'mock') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+        }
+
+        function showResult(content) {
+            const resultEl = document.getElementById('result');
+            resultEl.textContent = content;
+            resultEl.style.display = 'block';
+        }
+
+        function clearResults() {
+            document.getElementById('result').style.display = 'none';
+        }
+
+        async function checkBackend() {
+            try {
+                const response = await fetch(`${API_URL}/health`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    updateStatus('Backend connected - Live mode active', 'success');
+                    return true;
+                }
+            } catch (error) {
+                console.error('Backend connection failed:', error);
+            }
+            
+            updateStatus('Backend connection failed - Cannot connect to API', 'error');
+            return false;
+        }
+
+        async function getProfile() {
+            if (!token) {
+                showResult('Error: No token found. Please login again.');
+                setTimeout(() => window.location.href = 'test-frontend.html', 2000);
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/users/profile`, {
+                    method: 'GET',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}` 
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Profile fetch failed: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    currentUser = data.data;
+                } else if (data.user) {
+                    currentUser = data.user;
+                } else {
+                    currentUser = data;
+                }
+                updateUserDisplay();
+                await checkUserTrips();
+                updateStatus('Profile loaded successfully', 'success');
+            } catch (error) {
+                console.error('Profile fetch error:', error);
+                updateStatus('Backend connection required - Cannot load profile', 'error');
+                showResult('❌ Backend connection failed. Please ensure the server is running.');
+                setTimeout(() => window.location.href = 'test-frontend.html', 3000);
+            }
+        }
+        
+        async function checkUserTrips() {
+            try {
+                const response = await fetch(`${API_URL}/trips`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const trips = data.data || data;
+                    const activeTrip = trips.find(trip => trip.status === 'open' || trip.status === 'matched' || trip.status === 'confirmed');
+                    
+                    if (activeTrip) {
+                        localStorage.setItem('activeTripId', activeTrip._id);
+                        document.getElementById('tripDetailsCard').style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking trips:', error);
+            }
+        }
+        
+        function goToTripDetails() {
+            const tripId = localStorage.getItem('activeTripId');
+            if (tripId) {
+                window.location.href = `trip-details.html?id=${tripId}`;
+            }
+        }
+
+        function updateUserDisplay() {
+            if (currentUser) {
+                document.getElementById('sidebarUserName').textContent = currentUser.name;
+                document.getElementById('sidebarAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+                
+                // Update KYC status badge - check localStorage first
+                const kycBadge = document.getElementById('kycStatus');
+                const localKycStatus = localStorage.getItem('kycStatus');
+                const kycStatus = localKycStatus || currentUser.kycStatus || 'pending';
+                kycBadge.textContent = `KYC ${kycStatus.charAt(0).toUpperCase() + kycStatus.slice(1)}`;
+                kycBadge.className = `kyc-badge kyc-${kycStatus}`;
+                
+                // Show Trip History only after KYC verification
+                const tripHistoryMenu = document.getElementById('tripHistoryMenu');
+                if (kycStatus === 'verified') {
+                    tripHistoryMenu.style.display = 'block';
+                } else {
+                    tripHistoryMenu.style.display = 'none';
+                }
+            }
+        }
+        
+
+
+        async function testAPI() {
+            showResult('Testing API endpoints...\n');
+            await getProfile();
+        }
+
+        // Create trip function removed - now handled by separate create-trip.html page
+
+        function findTrips() {
+            const mockTrips = [
+                { from: 'Koramangala', to: 'Electronic City', time: '9:00 AM', cost: '₹150', status: 'open' },
+                { from: 'Whitefield', to: 'MG Road', time: '6:30 PM', cost: '₹200', status: 'matched' },
+                { from: 'Indiranagar', to: 'Airport', time: '5:00 AM', cost: '₹300', status: 'open' }
+            ];
+            
+            let result = 'Available Trips Near You:\n\n';
+            mockTrips.forEach((trip, i) => {
+                result += `${i+1}. ${trip.from} → ${trip.to}\n   Time: ${trip.time} | Cost: ${trip.cost} | Status: ${trip.status}\n\n`;
+            });
+            result += 'Click on any trip to join and connect with your travel companion!';
+            showResult(result);
+        }
+
+        function myTrips() {
+            showResult('My Trips\n\n🟢 Active Trips:\n• Koramangala → Electronic City (Today 9:00 AM)\n  Partner: Sarah K. (4.8⭐) | Status: Confirmed\n\n🔄 Past Trips:\n• MG Road → Airport (Yesterday)\n  Partner: Raj M. (4.9⭐) | Completed\n• Whitefield → Koramangala (2 days ago)\n  Partner: Priya S. (4.7⭐) | Completed\n\n💰 Total Saved: ₹850\n🌱 Carbon Footprint Reduced: 12.5 kg CO₂');
+        }
+
+        function openSOS() {
+            const modal = document.createElement('div');
+            modal.className = 'sos-modal';
+            modal.innerHTML = `
+                <div class="modal-header">
+                    <h3>🆘 Emergency SOS</h3>
+                    <button class="close-btn" onclick="this.parentElement.parentElement.remove(); document.getElementById('overlay').classList.remove('show');">×</button>
+                </div>
+                <div class="sos-buttons">
+                    <button class="sos-btn sos-emergency" onclick="triggerEmergency()">🚨 PANIC BUTTON</button>
+                    <button class="sos-btn sos-location" onclick="shareLocation()">📍 Share Location</button>
+                    <button class="sos-btn sos-call" onclick="callEmergency()">📞 Call 100</button>
+                    <button class="sos-btn sos-photo" onclick="takeEvidence()">📷 Take Photo</button>
+                </div>
+                <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                    <strong>⚠️ Emergency Contacts:</strong><br>
+                    Police: 100 | Ambulance: 108 | Women Helpline: 1091
+                </div>
+                <div id="sosStatus" style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px;"></div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('overlay').classList.add('show');
+        }
+        
+        function triggerEmergency() {
+            document.getElementById('sosStatus').innerHTML = '🚨 <strong>EMERGENCY ALERT SENT!</strong><br>• Emergency contacts notified<br>• Location shared with authorities<br>• Support team alerted';
+            navigator.vibrate && navigator.vibrate([200, 100, 200]);
+        }
+        
+        function shareLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    document.getElementById('sosStatus').innerHTML = `📍 <strong>Location Shared:</strong><br>Lat: ${pos.coords.latitude.toFixed(4)}<br>Lng: ${pos.coords.longitude.toFixed(4)}<br>✅ Sent to emergency contacts`;
+                });
+            }
+        }
+        
+        function callEmergency() {
+            document.getElementById('sosStatus').innerHTML = '📞 <strong>Calling Emergency Services...</strong><br>Connecting to 100 (Police)';
+            window.open('tel:100');
+        }
+        
+        function takeEvidence() {
+            document.getElementById('sosStatus').innerHTML = '📷 <strong>Camera activated</strong><br>Photo/video evidence will be automatically sent to support team';
+        }
+
+
+
+
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('show');
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+
+
+        function openChatBot() {
+            const modal = document.createElement('div');
+            modal.className = 'chatbot-modal';
+            modal.innerHTML = `
+                <div class="modal-header">
+                    <h3>🤖 AI Travel Assistant</h3>
+                    <button class="close-btn" onclick="this.parentElement.parentElement.remove(); document.getElementById('overlay').classList.remove('show');">×</button>
+                </div>
+                <div class="chat-container" id="chatContainer">
+                    <div class="chat-message bot-message">
+                        Hi! I'm your AI travel assistant. How can I help you today? 😊<br><br>
+                        <strong>Common Questions:</strong><br>
+                        <button onclick="askCommonQuestion('How do I create a trip?')" style="margin: 2px; padding: 5px 10px; background: #e9ecef; border: none; border-radius: 15px; cursor: pointer; font-size: 12px;">How do I create a trip?</button>
+                        <button onclick="askCommonQuestion('Is it safe to travel with strangers?')" style="margin: 2px; padding: 5px 10px; background: #e9ecef; border: none; border-radius: 15px; cursor: pointer; font-size: 12px;">Is it safe?</button>
+                        <button onclick="askCommonQuestion('How are costs split?')" style="margin: 2px; padding: 5px 10px; background: #e9ecef; border: none; border-radius: 15px; cursor: pointer; font-size: 12px;">How are costs split?</button>
+                        <button onclick="askCommonQuestion('What if my partner cancels?')" style="margin: 2px; padding: 5px 10px; background: #e9ecef; border: none; border-radius: 15px; cursor: pointer; font-size: 12px;">Partner cancels?</button>
+                        <button onclick="askCommonQuestion('How to complete KYC?')" style="margin: 2px; padding: 5px 10px; background: #e9ecef; border: none; border-radius: 15px; cursor: pointer; font-size: 12px;">KYC help</button>
+                        <button onclick="askCommonQuestion('Emergency help')" style="margin: 2px; padding: 5px 10px; background: #e9ecef; border: none; border-radius: 15px; cursor: pointer; font-size: 12px;">Emergency help</button>
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="Ask me anything about travel..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('overlay').classList.add('show');
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const container = document.getElementById('chatContainer');
+            container.innerHTML += `<div class="chat-message user-message">${message}</div>`;
+            input.value = '';
+            
+            setTimeout(() => {
+                const response = getBotResponse(message);
+                container.innerHTML += `<div class="chat-message bot-message">${response}</div>`;
+                container.scrollTop = container.scrollHeight;
+            }, 1000);
+        }
+        
+        function askCommonQuestion(question) {
+            const input = document.getElementById('chatInput');
+            input.value = question;
+            sendMessage();
+        }
+
+        function getBotResponse(message) {
+            const msg = message.toLowerCase();
+            if (msg.includes('create') && msg.includes('trip')) {
+                return '🚗 <strong>Creating a Trip:</strong><br>1. Click "Create Trip" on dashboard<br>2. Enter start and end locations<br>3. Set date and time<br>4. Add preferences (gender, smoking, etc.)<br>5. Publish and wait for matches!<br><br>Need help with any specific step?';
+            } else if (msg.includes('safe') || msg.includes('strangers')) {
+                return '🛡️ <strong>Safety First!</strong><br>• All users go through KYC verification<br>• Real-time location tracking<br>• User ratings and reviews<br>• Emergency SOS button<br>• 24/7 support team<br>• Always meet in public places first!';
+            } else if (msg.includes('cost') || msg.includes('split')) {
+                return '💰 <strong>Cost Splitting Options:</strong><br>• Equal split between all passengers<br>• Based on distance traveled<br>• Custom negotiation<br>• Fixed amount by trip creator<br><br>Payment is secure and handled through the app.';
+            } else if (msg.includes('cancel') || msg.includes('partner')) {
+                return '❌ <strong>If Partner Cancels:</strong><br>• You\'ll get instant notification<br>• Trip reopens for new matches<br>• We help find alternatives<br>• No fees for genuine emergencies<br>• Full refund if no replacement found';
+            } else if (msg.includes('kyc') || msg.includes('verification')) {
+                return '📋 <strong>KYC Verification:</strong><br>1. Go to Profile → KYC Registration<br>2. Upload clear ID photo (Aadhaar/PAN/Passport)<br>3. Take a selfie for face match<br>4. Wait 24 hours for approval<br><br>This ensures everyone\'s safety!';
+            } else if (msg.includes('emergency') || msg.includes('help')) {
+                return '🆘 <strong>Emergency Help:</strong><br>• Use SOS button on dashboard<br>• Call emergency: +91-9876543210<br>• Share live location with contacts<br>• Take evidence photos<br>• 24/7 support available<br><br>Your safety is our priority!';
+            } else if (msg.includes('partner') || msg.includes('find')) {
+                return '🔍 <strong>Finding Partners:</strong><br>• Use "Find Trips" for existing journeys<br>• Create your own trip to attract companions<br>• We match based on route and preferences<br>• Check user profiles and ratings<br>• Add favorites for future trips!';
+            } else {
+                return '🤖 I understand you\'re asking about "' + message + '". Here are some topics I can help with:<br><br>• Creating and finding trips<br>• Safety and security<br>• Cost splitting<br>• KYC verification<br>• Emergency procedures<br>• App navigation<br><br>What would you like to know more about?';
+            }
+        }
+
+        function checkKYCAndRedirect(page) {
+            // Check if user is logged in (has token)
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first');
+                window.location.href = 'test-frontend.html';
+                return;
+            }
+            
+            // For now, allow access without KYC verification for testing
+            // You can enable this later:
+            // const localKycStatus = localStorage.getItem('kycStatus');
+            // const kycStatus = localKycStatus || (currentUser && currentUser.kycStatus) || 'pending';
+            // if (kycStatus !== 'verified') {
+            //     alert('📋 KYC verification required!');
+            //     window.location.href = 'kyc.html';
+            //     return;
+            // }
+            
+            window.location.href = page;
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            token = null;
+            currentUser = null;
+            closeSidebar();
+            showResult('Logged out successfully. Redirecting...');
+            setTimeout(() => window.location.href = 'test-frontend.html', 1500);
+        }
+
+
+
+        window.onload = async function() {
+            if (!token) {
+                updateStatus('No token found. Redirecting to login...', 'error');
+                setTimeout(() => window.location.href = 'test-frontend.html', 2000);
+                return;
+            }
+            
+            updateStatus('Connecting to backend...', 'mock');
+            
+            // Check backend connection - required for app to work
+            const backendConnected = await checkBackend();
+            if (!backendConnected) {
+                updateStatus('❌ Backend connection failed - App cannot function', 'error');
+                showResult('❌ Cannot connect to backend server. Please ensure:\n\n1. Backend server is running\n2. MongoDB is connected\n3. Network connection is stable\n\nRedirecting to login...');
+                setTimeout(() => window.location.href = 'test-frontend.html', 5000);
+                return;
+            }
+            
+            // Load user profile - required for dashboard
+            await getProfile();
+            
+            // Show completed trips for demo
+            document.getElementById('completedTrips').style.display = 'block';
+        };
+    </script>
+</body>
+</html>

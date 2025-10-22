@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Partner Up</title>
+    <link rel="stylesheet" href="responsive-styles.css">
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; }
+        .back-btn { background: none; border: none; color: white; font-size: 18px; cursor: pointer; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .chat-list { background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .chat-item { padding: 15px 20px; border-bottom: 1px solid #eee; cursor: pointer; display: flex; align-items: center; gap: 15px; }
+        .chat-item:hover { background: #f8f9fa; }
+        .chat-item:last-child { border-bottom: none; }
+        .avatar { width: 50px; height: 50px; border-radius: 50%; background: #28a745; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        .chat-info { flex: 1; }
+        .chat-name { font-weight: bold; color: #333; }
+        .chat-message { color: #666; font-size: 14px; margin-top: 5px; }
+        .chat-time { color: #999; font-size: 12px; }
+        .unread { background: #e3f2fd; }
+        .unread .chat-name::after { content: '•'; color: #007bff; margin-left: 5px; }
+        .loading { text-align: center; padding: 20px; color: #666; }
+        .message-sending { opacity: 0.7; }
+        .empty-chat { text-align: center; padding: 40px; color: #999; }
+        .chat-status { font-size: 11px; color: #28a745; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <h2>💬 Messages</h2>
+    </div>
+
+    <div class="container">
+        <div class="chat-list" id="chatList"></div>
+    </div>
+
+    <!-- Chat Window -->
+    <div id="chatWindow" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 1000;">
+        <div class="header">
+            <button class="back-btn" onclick="closeChatWindow()">←</button>
+            <div style="flex: 1;">
+                <h3 id="chatUserName" style="margin: 0;">User</h3>
+                <small id="chatUserNumber" style="opacity: 0.8;">Trip Partner</small>
+            </div>
+            <button onclick="makeCall()" style="background: #28a745; border: none; color: white; padding: 8px 12px; border-radius: 50%; cursor: pointer;">📞</button>
+        </div>
+        
+        <div id="chatMessages" style="flex: 1; padding: 20px; overflow-y: auto; height: calc(100vh - 140px); background: #f5f5f5;"></div>
+        
+        <div style="padding: 15px; background: white; border-top: 1px solid #eee; display: flex; gap: 10px;">
+            <input type="text" id="messageInput" placeholder="Type a message..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; outline: none;">
+            <button onclick="sendMessage()" style="background: #007bff; border: none; color: white; padding: 10px 15px; border-radius: 50%; cursor: pointer;">📤</button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="network-utils.js"></script>
+    <script>
+        const mockChats = [
+            {
+                id: 1,
+                name: 'Sarah K.',
+                avatar: 'S',
+                message: "Hey! I'm running 5 mins late. See you at the meeting point!",
+                time: '2 min ago',
+                unread: true,
+                trip: "Today's trip partner",
+                messages: [
+                    { sender: 'Sarah K.', text: "Hi! Ready for today's trip?", time: '10:30 AM' },
+                    { sender: 'You', text: "Yes! See you at the meeting point.", time: '10:32 AM' },
+                    { sender: 'Sarah K.', text: "Hey! I'm running 5 mins late. See you at the meeting point!", time: '10:45 AM' }
+                ]
+            },
+            {
+                id: 2,
+                name: 'Raj M.',
+                avatar: 'R',
+                message: "Thanks for the great company! Safe travels 🚗",
+                time: '1 day ago',
+                unread: false,
+                trip: "Yesterday's trip",
+                messages: [
+                    { sender: 'Raj M.', text: "Great trip today!", time: 'Yesterday 6:30 PM' },
+                    { sender: 'You', text: "Absolutely! Thanks for the company.", time: 'Yesterday 6:32 PM' },
+                    { sender: 'Raj M.', text: "Thanks for the great company! Safe travels 🚗", time: 'Yesterday 6:35 PM' }
+                ]
+            },
+            {
+                id: 3,
+                name: 'Priya S.',
+                avatar: 'P',
+                message: "The meeting point works for me. See you tomorrow!",
+                time: '2 days ago',
+                unread: false,
+                trip: "Upcoming trip",
+                messages: [
+                    { sender: 'Priya S.', text: "The meeting point works for me. See you tomorrow!", time: '2 days ago' }
+                ]
+            },
+            {
+                id: 4,
+                name: 'Amit T.',
+                avatar: 'A',
+                message: "Can we meet 10 minutes earlier?",
+                time: '3 days ago',
+                unread: false,
+                trip: "Past trip",
+                messages: [
+                    { sender: 'Amit T.', text: "Can we meet 10 minutes earlier?", time: '3 days ago' }
+                ]
+            }
+        ];
+
+        let currentChat = null;
+
+        function goBack() {
+            window.location.href = 'dashboard.html';
+        }
+
+        async function openTripChat(tripId, partnerName, route) {
+            try {
+                // Show loading state
+                document.getElementById('chatMessages').innerHTML = '<div class="loading">🔄 Loading messages...</div>';
+                
+                currentChat = { tripId, partnerName, route, messages: [] };
+                
+                document.getElementById('chatUserName').textContent = partnerName;
+                document.getElementById('chatUserNumber').textContent = route;
+                document.getElementById('chatWindow').style.display = 'flex';
+                document.getElementById('chatWindow').style.flexDirection = 'column';
+                
+                // Load chat messages from backend
+                const response = await network.universalFetch(`/api/chat/${tripId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const chatData = await response.json();
+                    currentChat.messages = chatData.messages || [];
+                } else {
+                    currentChat.messages = [];
+                }
+                
+                displayMessages();
+                
+                // Focus on message input
+                setTimeout(() => {
+                    document.getElementById('messageInput').focus();
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error loading chat:', error);
+                // Fallback to empty chat
+                currentChat = { tripId, partnerName, route, messages: [] };
+                displayMessages();
+            }
+        }
+        
+        function openChat(chatId) {
+            currentChat = mockChats.find(c => c.id === chatId);
+            if (!currentChat) return;
+            
+            document.getElementById('chatUserName').textContent = currentChat.name;
+            document.getElementById('chatUserNumber').textContent = currentChat.trip;
+            
+            displayMessages();
+            document.getElementById('chatWindow').style.display = 'flex';
+            document.getElementById('chatWindow').style.flexDirection = 'column';
+        }
+        
+        function displayMessages() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messages = currentChat.messages || [];
+            
+            if (messages.length === 0) {
+                messagesContainer.innerHTML = `
+                    <div class="empty-chat">
+                        <h4>🚀 Start the conversation!</h4>
+                        <p>Send a message to your travel partner</p>
+                    </div>
+                `;
+            } else {
+                messagesContainer.innerHTML = messages.map(msg => {
+                    const isOwnMessage = msg.sender === 'You' || (msg.sender && msg.sender._id === token);
+                    const senderName = typeof msg.sender === 'string' ? msg.sender : (msg.sender?.name || 'Unknown');
+                    const messageTime = msg.time || (msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Now');
+                    
+                    return `
+                        <div style="margin: 10px 0; display: flex; ${isOwnMessage ? 'justify-content: flex-end' : 'justify-content: flex-start'};">
+                            <div style="max-width: 70%; padding: 10px 15px; border-radius: 18px; ${isOwnMessage ? 'background: #007bff; color: white;' : 'background: white; color: #333;'} box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                <div>${msg.text || msg.content}</div>
+                                <div style="font-size: 11px; opacity: 0.7; margin-top: 5px;">${messageTime}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function closeChatWindow() {
+            document.getElementById('chatWindow').style.display = 'none';
+            currentChat = null;
+        }
+
+        function makeCall() {
+            if (currentChat) {
+                alert(`📞 Calling ${currentChat.name}...\n\n(Call feature would be implemented here)`);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message || !currentChat) return;
+            
+            const sendBtn = document.querySelector('button[onclick="sendMessage()"]');
+            const originalText = sendBtn.innerHTML;
+            
+            try {
+                // Disable input while sending
+                input.disabled = true;
+                sendBtn.innerHTML = '⏳';
+                
+                if (currentChat.tripId) {
+                    // Send to backend
+                    const response = await network.universalFetch(`/api/chat/${currentChat.tripId}/message`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ content: message })
+                    });
+                    
+                    if (response.ok) {
+                        // Add message to local chat
+                        const now = new Date();
+                        const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                        
+                        currentChat.messages.push({
+                            sender: 'You',
+                            content: message,
+                            timestamp: now
+                        });
+                        
+                        displayMessages();
+                    } else {
+                        throw new Error('Failed to send message');
+                    }
+                } else {
+                    // Mock chat - add locally
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    
+                    currentChat.messages.push({
+                        sender: 'You',
+                        text: message,
+                        time: timeStr
+                    });
+                    
+                    displayMessages();
+                }
+                
+                input.value = '';
+                
+            } catch (error) {
+                console.error('Error sending message:', error);
+                alert('❌ Failed to send message. Please try again.');
+            } finally {
+                // Re-enable input
+                input.disabled = false;
+                sendBtn.innerHTML = originalText;
+                input.focus();
+            }
+        }
+
+        const API_URL = CONFIG.API_URL || 'http://localhost:5000';
+        const token = localStorage.getItem('token');
+        const network = new NetworkUtils(API_URL);
+        let userTrips = [];
+        
+        async function loadChats() {
+            try {
+                if (!token) {
+                    window.location.href = 'test-frontend.html';
+                    return;
+                }
+                
+                // First load user's trips to get chat contexts
+                const tripsResponse = await network.universalFetch('/api/trips', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (tripsResponse.ok) {
+                    const tripsData = await tripsResponse.json();
+                    userTrips = tripsData.data || tripsData;
+                    
+                    // Filter trips that have partners (active chats)
+                    const activeChats = userTrips.filter(trip => 
+                        trip.partner && (trip.status === 'matched' || trip.status === 'confirmed' || trip.status === 'in-progress')
+                    );
+                    
+                    displayChats(activeChats);
+                } else {
+                    displayMockChats();
+                }
+            } catch (error) {
+                console.error('Error loading chats:', error);
+                displayMockChats();
+            }
+        }
+        
+        function displayChats(trips) {
+            const chatList = document.getElementById('chatList');
+            
+            if (trips.length === 0) {
+                chatList.innerHTML = `
+                    <div class="empty-chat">
+                        <h3>💬 No Active Chats</h3>
+                        <p>Join a trip to start chatting with travel partners!</p>
+                        <div style="margin-top: 20px;">
+                            <button onclick="window.location.href='find-trips.html'" style="background: #007bff; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; margin-right: 10px;">🔍 Find Trips</button>
+                            <button onclick="window.location.href='create-trip.html'" style="background: #28a745; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer;">➕ Create Trip</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            chatList.innerHTML = trips.map(trip => {
+                const partner = trip.partner;
+                const avatar = partner.name ? partner.name.charAt(0).toUpperCase() : 'P';
+                const route = `${trip.pickupPoint?.name || 'Unknown'} → ${trip.destination?.name || 'Unknown'}`;
+                const time = new Date(trip.travelTime).toLocaleDateString();
+                
+                const statusColors = {
+                    'matched': '#ffc107',
+                    'confirmed': '#28a745', 
+                    'in-progress': '#007bff',
+                    'open': '#6c757d'
+                };
+                
+                return `
+                    <div class="chat-item" onclick="openTripChat('${trip._id}', '${partner.name}', '${route}')">
+                        <div class="avatar">${avatar}</div>
+                        <div class="chat-info">
+                            <div class="chat-name">${partner.name}</div>
+                            <div class="chat-message">💬 Tap to start chatting</div>
+                            <div style="font-size: 12px; color: #999; margin-top: 5px;">${route} • ${time}</div>
+                        </div>
+                        <div class="chat-time">
+                            <div class="chat-status" style="color: ${statusColors[trip.status] || '#6c757d'}">${trip.status.toUpperCase()}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function displayMockChats() {
+            const chatList = document.getElementById('chatList');
+            chatList.innerHTML = mockChats.map(chat => `
+                <div class="chat-item ${chat.unread ? 'unread' : ''}" onclick="openChat(${chat.id})">
+                    <div class="avatar">${chat.avatar}</div>
+                    <div class="chat-info">
+                        <div class="chat-name">${chat.name}</div>
+                        <div class="chat-message">${chat.message}</div>
+                        <div style="font-size: 12px; color: #999; margin-top: 5px;">${chat.trip}</div>
+                    </div>
+                    <div class="chat-time">${chat.time}</div>
+                </div>
+            `).join('');
+        }
+
+        // Handle Enter key in message input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('messageInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        });
+
+        window.onload = function() {
+            // Check authentication
+            if (!token) {
+                alert('❌ Please login to view messages');
+                window.location.href = 'test-frontend.html';
+                return;
+            }
+            
+            // Check for specific trip chat from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const tripId = urlParams.get('trip');
+            
+            loadChats().then(() => {
+                if (tripId) {
+                    // Auto-open specific trip chat
+                    const trip = userTrips.find(t => t._id === tripId);
+                    if (trip && trip.partner) {
+                        const route = `${trip.pickupPoint?.name || 'Unknown'} → ${trip.destination?.name || 'Unknown'}`;
+                        openTripChat(tripId, trip.partner.name, route);
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>

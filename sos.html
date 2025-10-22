@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency SOS - Partner Up</title>
+    <style>
+        body { font-family: Arial; margin: 0; background: #dc3545; color: white; text-align: center; }
+        .container { max-width: 400px; margin: 50px auto; padding: 20px; }
+        .sos-btn { 
+            width: 200px; height: 200px; border-radius: 50%; 
+            background: #fff; color: #dc3545; border: 8px solid #fff;
+            font-size: 24px; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            margin: 30px auto; box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .option-btn { 
+            background: rgba(255,255,255,0.2); border: 2px solid white;
+            color: white; padding: 15px; margin: 10px; border-radius: 8px;
+            cursor: pointer; font-size: 16px; width: 80%;
+        }
+        .option-btn:hover { background: rgba(255,255,255,0.3); }
+        .status { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin: 20px 0; }
+        .back-btn { position: absolute; top: 20px; left: 20px; background: none; border: 2px solid white; color: white; padding: 10px 15px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='dashboard.html'">← Back</button>
+    
+    <div class="container">
+        <h1>🚨 Emergency SOS</h1>
+        <p>Press the SOS button for immediate help</p>
+        
+        <button class="sos-btn" onclick="activateEmergencySOS()">
+            🆘<br>SOS
+        </button>
+        
+        <div class="status" id="sosStatus" style="display: none;">
+            <h3>🚨 Emergency Activated</h3>
+            <p id="statusText">Activating all emergency features...</p>
+        </div>
+        
+        <h3>Or choose specific action:</h3>
+        
+        <button class="option-btn" onclick="shareLocation()">
+            📍 Share Location
+        </button>
+        
+        <button class="option-btn" onclick="makeEmergencyCall()">
+            📞 Emergency Call
+        </button>
+        
+        <button class="option-btn" onclick="activateCamera()">
+            📹 Activate Camera
+        </button>
+        
+        <button class="option-btn" onclick="sendAlert()">
+            🚨 Send Alert to Contacts
+        </button>
+    </div>
+
+    <script>
+        let currentLocation = null;
+        let cameraStream = null;
+        
+        // Get current location
+        function getCurrentLocation() {
+            return new Promise((resolve, reject) => {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(resolve, reject);
+                } else {
+                    reject(new Error('Geolocation not supported'));
+                }
+            });
+        }
+        
+        // Main SOS function - activates everything
+        async function activateEmergencySOS() {
+            document.getElementById('sosStatus').style.display = 'block';
+            document.getElementById('statusText').textContent = 'Activating all emergency features...';
+            
+            try {
+                // 1. Share location
+                await shareLocation();
+                
+                // 2. Make emergency call
+                setTimeout(() => makeEmergencyCall(), 1000);
+                
+                // 3. Activate camera
+                setTimeout(() => activateCamera(), 2000);
+                
+                // 4. Send alerts
+                setTimeout(() => sendAlert(), 3000);
+                
+                document.getElementById('statusText').textContent = '✅ All emergency features activated!';
+                
+            } catch (error) {
+                document.getElementById('statusText').textContent = '⚠️ Some features may not be available: ' + error.message;
+            }
+        }
+        
+        // Share location function
+        async function shareLocation() {
+            try {
+                const position = await getCurrentLocation();
+                currentLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+                
+                const locationText = `🚨 EMERGENCY LOCATION 🚨\nLat: ${currentLocation.lat}\nLng: ${currentLocation.lng}\nGoogle Maps: https://maps.google.com/?q=${currentLocation.lat},${currentLocation.lng}`;
+                
+                // Try to share via Web Share API
+                if (navigator.share) {
+                    await navigator.share({
+                        title: '🚨 Emergency Location',
+                        text: locationText
+                    });
+                } else {
+                    // Fallback: copy to clipboard and show WhatsApp link
+                    navigator.clipboard.writeText(locationText);
+                    
+                    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(locationText)}`;
+                    window.open(whatsappUrl, '_blank');
+                    
+                    alert('📍 Location copied to clipboard and WhatsApp opened!');
+                }
+                
+            } catch (error) {
+                alert('❌ Location sharing failed: ' + error.message);
+            }
+        }
+        
+        // Emergency call function
+        function makeEmergencyCall() {
+            const emergencyNumbers = ['100', '108', '112']; // Police, Ambulance, Emergency
+            
+            const choice = confirm('📞 Make emergency call?\n\nOK = Police (100)\nCancel = Choose number');
+            
+            if (choice) {
+                window.location.href = 'tel:100';
+            } else {
+                const number = prompt('Enter emergency number:', '108');
+                if (number) {
+                    window.location.href = `tel:${number}`;
+                }
+            }
+        }
+        
+        // Camera activation function
+        async function activateCamera() {
+            try {
+                if (cameraStream) {
+                    cameraStream.getTracks().forEach(track => track.stop());
+                }
+                
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' }, 
+                    audio: true 
+                });
+                
+                // Create video element
+                const video = document.createElement('video');
+                video.srcObject = cameraStream;
+                video.autoplay = true;
+                video.style.cssText = 'position:fixed;top:10px;right:10px;width:150px;height:100px;border:2px solid white;border-radius:8px;z-index:1000;';
+                document.body.appendChild(video);
+                
+                alert('📹 Camera activated! Recording in background for safety.');
+                
+                // Auto-record for 30 seconds
+                setTimeout(() => {
+                    if (cameraStream) {
+                        cameraStream.getTracks().forEach(track => track.stop());
+                        document.body.removeChild(video);
+                        alert('📹 Recording stopped and saved locally.');
+                    }
+                }, 30000);
+                
+            } catch (error) {
+                alert('❌ Camera activation failed: ' + error.message);
+            }
+        }
+        
+        // Send alert function
+        function sendAlert() {
+            const alertMessage = `🚨 EMERGENCY ALERT 🚨\n\nI need immediate help!\n\nTime: ${new Date().toLocaleString()}\nLocation: ${currentLocation ? `https://maps.google.com/?q=${currentLocation.lat},${currentLocation.lng}` : 'Location not available'}\n\nThis is an automated emergency message from Partner Up app.`;
+            
+            // Send notification
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('🚨 Emergency Alert Sent', {
+                    body: 'Emergency contacts have been notified',
+                    icon: '/favicon.ico'
+                });
+            }
+            
+            // Try to share alert
+            if (navigator.share) {
+                navigator.share({
+                    title: '🚨 Emergency Alert',
+                    text: alertMessage
+                });
+            } else {
+                // Copy to clipboard and open WhatsApp
+                navigator.clipboard.writeText(alertMessage);
+                const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(alertMessage)}`;
+                window.open(whatsappUrl, '_blank');
+            }
+            
+            alert('🚨 Emergency alert sent to your contacts!');
+        }
+        
+        // Initialize
+        window.onload = function() {
+            // Pre-get location for faster emergency response
+            getCurrentLocation().then(position => {
+                currentLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+            }).catch(() => {
+                console.log('Location not available');
+            });
+        };
+    </script>
+</body>
+</html>

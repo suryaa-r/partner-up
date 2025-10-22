@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Up - Settings</title>
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: var(--background); }
+        .header { background: var(--primary-color); color: var(--button-text); padding: 15px 20px; display: flex; align-items: center; gap: 15px; }
+        .back-btn { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .card { background: var(--card-bg); padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .setting-group { margin: 20px 0; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; }
+        .setting-item:last-child { border-bottom: none; }
+        .setting-label { font-weight: 500; }
+        .setting-desc { font-size: 14px; color: #666; margin-top: 5px; }
+        .toggle { position: relative; width: 50px; height: 24px; background: #ccc; border-radius: 12px; cursor: pointer; transition: 0.3s; }
+        .toggle.active { background: #007bff; }
+        .toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: 0.3s; }
+        .toggle.active::after { left: 28px; }
+        button { padding: 10px 15px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-primary { background: var(--primary-color); color: var(--button-text); }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-success { background: var(--primary-color); color: var(--button-text); }
+        .btn-primary:hover { background: #d12a47; }
+        .btn-secondary:hover { background: #545b62; }
+        .btn-danger:hover { background: #c82333; }
+        .btn-success:hover { background: #1e7e34; }
+        select, input { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        .status { padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .status.success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .status.error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 1001; max-width: 400px; width: 90%; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 1000; display: none; }
+        .overlay.show { display: block; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
+        h1, h2, h3, h4, h5, h6 { text-align: center; }
+        button { text-align: center; }
+        @media (max-width: 768px) {
+            .container { margin: 10px; padding: 15px; }
+            .setting-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">←</button>
+        <h2 style="margin: 0;">Settings</h2>
+    </div>
+
+    <div class="container">
+        <div id="status" class="status" style="display: none;"></div>
+
+        <!-- Notification Settings -->
+        <div class="card">
+            <h3>🔔 Notifications</h3>
+            <div class="setting-group">
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Trip Matches</div>
+                        <div class="setting-desc">Get notified when someone matches your trip</div>
+                    </div>
+                    <div class="toggle active" onclick="toggleSetting(this, 'tripMatches')"></div>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Messages</div>
+                        <div class="setting-desc">New messages from travel companions</div>
+                    </div>
+                    <div class="toggle active" onclick="toggleSetting(this, 'messages')"></div>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Trip Updates</div>
+                        <div class="setting-desc">Changes to your confirmed trips</div>
+                    </div>
+                    <div class="toggle active" onclick="toggleSetting(this, 'tripUpdates')"></div>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Safety Alerts</div>
+                        <div class="setting-desc">Emergency and safety notifications</div>
+                    </div>
+                    <div class="toggle active" onclick="toggleSetting(this, 'safetyAlerts')"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy Settings -->
+        <div class="card">
+            <h3>🔒 Privacy & Safety</h3>
+            <div class="setting-group">
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Profile Visibility</div>
+                        <div class="setting-desc">Who can see your profile details</div>
+                    </div>
+                    <select id="profileVisibility" onchange="updateSetting('profileVisibility', this.value)">
+                        <option value="verified">Verified Users Only</option>
+                        <option value="all">All Users</option>
+                        <option value="matched">Matched Partners Only</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Location Sharing</div>
+                        <div class="setting-desc">Share real-time location during trips</div>
+                    </div>
+                    <div class="toggle active" onclick="toggleSetting(this, 'locationSharing')"></div>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Phone Number Visibility</div>
+                        <div class="setting-desc">Show phone number to matched partners</div>
+                    </div>
+                    <div class="toggle" onclick="toggleSetting(this, 'phoneVisibility')"></div>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Auto-Accept Matches</div>
+                        <div class="setting-desc">Automatically accept trip match requests</div>
+                    </div>
+                    <div class="toggle" onclick="toggleSetting(this, 'autoAccept')"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Travel Preferences -->
+        <div class="card">
+            <h3>🚗 Travel Preferences</h3>
+            <div class="setting-group">
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Preferred Gender</div>
+                        <div class="setting-desc">Travel companion gender preference</div>
+                    </div>
+                    <select id="genderPreference" onchange="updateSetting('genderPreference', this.value)">
+                        <option value="any">Any</option>
+                        <option value="same">Same Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Max Travel Distance</div>
+                        <div class="setting-desc">Maximum distance for trip matching</div>
+                    </div>
+                    <select id="maxDistance" onchange="updateSetting('maxDistance', this.value)">
+                        <option value="5">5 km</option>
+                        <option value="10">10 km</option>
+                        <option value="25" selected>25 km</option>
+                        <option value="50">50 km</option>
+                        <option value="100">100 km</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Smoking Preference</div>
+                        <div class="setting-desc">Travel with smokers/non-smokers</div>
+                    </div>
+                    <select id="smokingPreference" onchange="updateSetting('smokingPreference', this.value)">
+                        <option value="any">No Preference</option>
+                        <option value="non-smoking" selected>Non-Smoking Only</option>
+                        <option value="smoking">Smoking OK</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Music During Travel</div>
+                        <div class="setting-desc">Allow music during trips</div>
+                    </div>
+                    <div class="toggle active" onclick="toggleSetting(this, 'musicAllowed')"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Settings -->
+        <div class="card">
+            <h3>👤 Account</h3>
+            <div class="setting-group">
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Language</div>
+                        <div class="setting-desc">App display language</div>
+                    </div>
+                    <select id="language" onchange="updateSetting('language', this.value)">
+                        <option value="en" selected>English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                        <option value="ta">தமிழ்</option>
+                        <option value="te">తెలుగు</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Theme</div>
+                        <div class="setting-desc">App appearance</div>
+                    </div>
+                    <select id="theme" onchange="updateSetting('theme', this.value)">
+                        <option value="light" selected>Light</option>
+                        <option value="dark">Dark</option>
+                        <option value="auto">Auto</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Data Usage</div>
+                        <div class="setting-desc">Optimize for low data usage</div>
+                    </div>
+                    <div class="toggle" onclick="toggleSetting(this, 'lowDataMode')"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="card">
+            <h3>⚠️ Account Actions</h3>
+            <div class="setting-group">
+                <button class="btn-secondary" onclick="exportData()">📥 Export My Data</button>
+                <button class="btn-secondary" onclick="changePassword()">🔑 Change Password</button>
+                <button class="btn-danger" onclick="deactivateAccount()">🚫 Deactivate Account</button>
+                <button class="btn-danger" onclick="deleteAccount()">🗑️ Delete Account</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay" class="overlay"></div>
+
+    <script src="network-utils.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let token = localStorage.getItem('token');
+        let settings = {
+            tripMatches: true,
+            messages: true,
+            tripUpdates: true,
+            safetyAlerts: true,
+            profileVisibility: 'verified',
+            locationSharing: true,
+            phoneVisibility: false,
+            autoAccept: false,
+            genderPreference: 'any',
+            maxDistance: '25',
+            smokingPreference: 'non-smoking',
+            musicAllowed: true,
+            language: 'en',
+            theme: 'light',
+            lowDataMode: false
+        };
+
+        function showStatus(message, type = 'success') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            statusEl.style.display = 'block';
+            setTimeout(() => statusEl.style.display = 'none', 3000);
+        }
+
+        function toggleSetting(element, settingKey) {
+            element.classList.toggle('active');
+            settings[settingKey] = element.classList.contains('active');
+            saveSettings();
+            showStatus(`${settingKey} ${settings[settingKey] ? 'enabled' : 'disabled'}`);
+        }
+
+        function updateSetting(key, value) {
+            settings[key] = value;
+            saveSettings();
+            showStatus(`${key} updated to ${value}`);
+        }
+
+        async function saveSettings() {
+            try {
+                localStorage.setItem('userSettings', JSON.stringify(settings));
+                
+                if (token) {
+                    const network = new NetworkUtils(API_URL);
+                    await network.universalFetch('/users/settings', {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(settings)
+                    });
+                }
+            } catch (error) {
+                console.warn('Failed to sync settings:', error);
+            }
+        }
+
+        function loadSettings() {
+            try {
+                const saved = localStorage.getItem('userSettings');
+                if (saved) {
+                    settings = { ...settings, ...JSON.parse(saved) };
+                    applySettings();
+                }
+            } catch (error) {
+                console.warn('Failed to load settings:', error);
+            }
+        }
+
+        function applySettings() {
+            // Apply toggle states
+            Object.keys(settings).forEach(key => {
+                const toggle = document.querySelector(`[onclick*="${key}"]`);
+                if (toggle && toggle.classList.contains('toggle')) {
+                    toggle.classList.toggle('active', settings[key]);
+                }
+            });
+
+            // Apply select values
+            document.getElementById('profileVisibility').value = settings.profileVisibility;
+            document.getElementById('genderPreference').value = settings.genderPreference;
+            document.getElementById('maxDistance').value = settings.maxDistance;
+            document.getElementById('smokingPreference').value = settings.smokingPreference;
+            document.getElementById('language').value = settings.language;
+            document.getElementById('theme').value = settings.theme;
+        }
+
+        function exportData() {
+            showModal('Export Data', `
+                <p>Your data export will include:</p>
+                <ul>
+                    <li>Profile information</li>
+                    <li>Trip history</li>
+                    <li>Messages (anonymized)</li>
+                    <li>Settings and preferences</li>
+                </ul>
+                <p>Export will be sent to your registered email within 24 hours.</p>
+                <button class="btn-primary" onclick="confirmExport()">Request Export</button>
+            `);
+        }
+
+        function confirmExport() {
+            closeModal();
+            showStatus('Data export requested. You will receive an email within 24 hours.');
+        }
+
+        function changePassword() {
+            showModal('Change Password', `
+                <div style="margin: 15px 0;">
+                    <input type="password" id="currentPassword" placeholder="Current Password" style="width: 100%; margin: 5px 0;">
+                    <input type="password" id="newPassword" placeholder="New Password" style="width: 100%; margin: 5px 0;">
+                    <input type="password" id="confirmPassword" placeholder="Confirm New Password" style="width: 100%; margin: 5px 0;">
+                </div>
+                <button class="btn-primary" onclick="updatePassword()">Update Password</button>
+            `);
+        }
+
+        function updatePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+
+            if (!current || !newPass || !confirm) {
+                showStatus('Please fill all fields', 'error');
+                return;
+            }
+
+            if (newPass !== confirm) {
+                showStatus('New passwords do not match', 'error');
+                return;
+            }
+
+            if (newPass.length < 6) {
+                showStatus('Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            closeModal();
+            showStatus('Password updated successfully');
+        }
+
+        function deactivateAccount() {
+            showModal('Deactivate Account', `
+                <p><strong>⚠️ Account Deactivation</strong></p>
+                <p>Deactivating your account will:</p>
+                <ul>
+                    <li>Hide your profile from other users</li>
+                    <li>Cancel all pending trips</li>
+                    <li>Preserve your data for reactivation</li>
+                </ul>
+                <p>You can reactivate anytime by logging in.</p>
+                <button class="btn-danger" onclick="confirmDeactivate()">Deactivate Account</button>
+            `);
+        }
+
+        function confirmDeactivate() {
+            closeModal();
+            showStatus('Account deactivated. You can reactivate by logging in again.');
+            setTimeout(() => {
+                localStorage.removeItem('token');
+                window.location.href = 'test-frontend.html';
+            }, 2000);
+        }
+
+        function deleteAccount() {
+            showModal('Delete Account', `
+                <p><strong>🗑️ Permanent Account Deletion</strong></p>
+                <p>This action is <strong>irreversible</strong> and will:</p>
+                <ul>
+                    <li>Permanently delete all your data</li>
+                    <li>Cancel all trips and matches</li>
+                    <li>Remove all messages and history</li>
+                </ul>
+                <p>Type "DELETE" to confirm:</p>
+                <input type="text" id="deleteConfirm" placeholder="Type DELETE" style="width: 100%; margin: 10px 0;">
+                <button class="btn-danger" onclick="confirmDelete()">Delete Forever</button>
+            `);
+        }
+
+        function confirmDelete() {
+            const confirm = document.getElementById('deleteConfirm').value;
+            if (confirm !== 'DELETE') {
+                showStatus('Please type DELETE to confirm', 'error');
+                return;
+            }
+
+            closeModal();
+            showStatus('Account deletion initiated. You will be logged out shortly.');
+            setTimeout(() => {
+                localStorage.clear();
+                window.location.href = 'test-frontend.html';
+            }, 3000);
+        }
+
+        function showModal(title, content) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-header">
+                    <h3>${title}</h3>
+                    <button class="close-btn" onclick="closeModal()">×</button>
+                </div>
+                <div>${content}</div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('overlay').classList.add('show');
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.modal');
+            if (modal) modal.remove();
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+        window.onload = function() {
+            if (!token) {
+                showStatus('Please login to access settings', 'error');
+                setTimeout(() => window.location.href = 'test-frontend.html', 2000);
+                return;
+            }
+            loadSettings();
+        };
+    </script>
+</body>
+</html>

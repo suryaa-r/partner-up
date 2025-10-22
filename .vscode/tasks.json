@@ -1,0 +1,25 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "npm",
+			"script": "start",
+			"path": "partner-up-backend",
+			"problemMatcher": [],
+			"label": "npm: start - partner-up-backend",
+			"detail": "node server.js",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		},
+		{
+			"type": "npm",
+			"script": "dev",
+			"path": "partner-up-backend",
+			"problemMatcher": [],
+			"label": "npm: dev - partner-up-backend",
+			"detail": "nodemon server.js"
+		}
+	]
+}

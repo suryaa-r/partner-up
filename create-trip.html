@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Trip - Partner Up</title>
+    <link rel="stylesheet" href="responsive-styles.css">
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header h2 { flex: 1; text-align: center; margin: 0; }
+        .back-btn { flex-shrink: 0; }
+        .back-btn { background: none; border: none; color: white; font-size: 16px; cursor: pointer; padding: 5px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1, h2, h3, h4, h5, h6 { text-align: center; }
+        button { text-align: center; }
+        input, select, textarea, button { padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; width: 100%; box-sizing: border-box; }
+        button { background: #007bff; color: white; cursor: pointer; border: none; }
+        button:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #218838; }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .checkbox-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .checkbox-item { display: flex; align-items: center; gap: 8px; }
+        .checkbox-item input { width: auto; margin: 0; }
+        #map { height: 300px; width: 100%; border-radius: 8px; border: 1px solid #ddd; }
+        .location-info { background: #f8f9fa; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .preferences-section { border: 1px solid #e9ecef; border-radius: 8px; padding: 15px; margin: 10px 0; }
+        .preferences-section h4 { margin-top: 0; color: #495057; }
+        .location-input-container { position: relative; }
+        .location-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); max-height: 300px; overflow-y: auto; z-index: 1000; display: none; margin-top: 4px; }
+        .suggestion-item { padding: 12px 16px; cursor: pointer; border-bottom: 1px solid #f1f3f4; transition: background 0.2s; }
+        .suggestion-item:hover { background: #f8f9fa; }
+        .suggestion-item:last-child { border-bottom: none; border-radius: 0 0 8px 8px; }
+        .suggestion-item:first-child { border-radius: 8px 8px 0 0; }
+        .location-input-wrapper { display: flex; gap: 5px; align-items: center; }
+        .location-input-wrapper input { flex: 1; }
+        .current-location-btn { background: #28a745; color: white; border: none; padding: 10px 12px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+        .current-location-btn:hover { background: #218838; }
+        .search-bar { display: flex; align-items: center; background: white; border: 1px solid #ddd; border-radius: 4px; padding: 5px; }
+        .search-bar input { border: none; outline: none; flex: 1; padding: 5px; }
+        .search-bar .search-icon { color: #666; margin-right: 8px; }
+        .location-section { margin: 10px 0; }
+        .user-location-marker { background: #007bff; border: 2px solid white; border-radius: 50%; width: 16px; height: 16px; }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+        }
+        .pulse-marker { animation: pulse 2s infinite; }
+        .search-bar:focus-within { border-color: #007bff; box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25); }
+        .meetup-marker { background: transparent !important; border: none !important; font-size: 16px; text-align: center; }
+        .quick-time-btn { background: #f8f9fa; border: 1px solid #dee2e6; color: #495057; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .quick-time-btn:hover { background: #e9ecef; }
+        .quick-time-btn.active { background: #007bff; color: white; border-color: #007bff; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">←</button>
+        <h2>🚗 Create Trip</h2>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3>🚗 Trip Details</h3>
+            
+            <div class="form-group">
+                <label>🗺️ Route Map</label>
+                <div id="map"></div>
+                <div id="locationInfo" class="location-info" style="display: none;">
+                    <strong>Current Location:</strong> <span id="currentLocation">Detecting...</span><br>
+                    <strong>Distance:</strong> <span id="routeDistance">-</span><br>
+                    <strong>Estimated Time:</strong> <span id="routeTime">-</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="location-input-container">
+                    <input id="tripFrom" placeholder="📍 Pickup location" oninput="showLocationSuggestions('tripFrom')" onfocus="showFromSuggestions()" autocomplete="off" style="font-size: 16px; padding: 16px; border: 2px solid #e8eaed; border-radius: 8px; transition: border-color 0.2s;" onfocus="this.style.borderColor='#4285f4'" onblur="this.style.borderColor='#e8eaed'">
+                    <div id="tripFromSuggestions" class="location-suggestions"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="location-input-container">
+                    <input id="tripTo" placeholder="🎯 Where to?" oninput="showLocationSuggestions('tripTo')" autocomplete="off" style="font-size: 16px; padding: 16px; border: 2px solid #e8eaed; border-radius: 8px; transition: border-color 0.2s;" onfocus="this.style.borderColor='#4285f4'" onblur="this.style.borderColor='#e8eaed'">
+                    <div id="tripToSuggestions" class="location-suggestions"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>🕰️ Departure Time</label>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <button type="button" onclick="setQuickTime(1)" class="quick-time-btn">+1 Hour</button>
+                    <button type="button" onclick="setQuickTime(2)" class="quick-time-btn">+2 Hours</button>
+                    <button type="button" onclick="setQuickTime(4)" class="quick-time-btn">+4 Hours</button>
+                    <button type="button" onclick="setTomorrow()" class="quick-time-btn">Tomorrow</button>
+                </div>
+                <input id="tripTime" type="datetime-local" onchange="validateDepartureTime()" style="font-size: 16px; padding: 12px;">
+                <small id="timeError" style="color: #dc3545; display: none;">⚠️ Departure time must be in the future</small>
+                <small id="timeHelper" style="color: #28a745; display: none;">✅ Perfect timing!</small>
+            </div>
+            
+            <div class="form-group">
+                <label>🚗 Transport Mode</label>
+                <select id="tripTransport">
+                    <option value="">Select Transport Mode</option>
+                    <option value="car">Car</option>
+                    <option value="bus">Bus</option>
+                    <option value="bike">Bike</option>
+                    <option value="metro">Metro</option>
+                    <option value="auto">Auto/Taxi</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>🤝 Neutral Meetup Point (Optional)</label>
+                <select id="meetupCategory" onchange="showMeetupSearch()" style="margin-bottom: 10px;">
+                    <option value="">Select Meetup Type</option>
+                    <option value="fuel">⛽ Petrol Bunk</option>
+                    <option value="cafe">☕ Cafe</option>
+                    <option value="restaurant">🍽️ Restaurant</option>
+                    <option value="bus_station">🚌 Bus Stop</option>
+                    <option value="subway_station">🚇 Metro Station</option>
+                    <option value="shopping_mall">🏬 Shopping Mall</option>
+                    <option value="park">🌳 Public Park</option>
+                    <option value="hospital">🏥 Hospital</option>
+                    <option value="shop">🏪 Random Shop</option>
+                </select>
+                <div id="meetupSearchContainer" class="location-input-container" style="display: none;">
+                    <input id="meetupSearch" placeholder="Search for specific location..." oninput="showMeetupSuggestions()" autocomplete="off" style="font-size: 14px; padding: 12px;">
+                    <div id="meetupSuggestions" class="location-suggestions"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>📝 Additional Notes</label>
+                <textarea id="tripNotes" placeholder="Any additional information about the trip" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>⚙️ Additional Preferences</h3>
+            
+            <div class="preferences-section">
+                <h4>🛋️ Comfort Preferences</h4>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="noSmoking" value="no-smoking">
+                        <label for="noSmoking">🚭 No Smoking</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="quiet" value="quiet">
+                        <label for="quiet">🤫 Quiet Journey</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="musicOk" value="music-ok">
+                        <label for="musicOk">🎵 Music OK</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="acPreferred" value="ac-preferred">
+                        <label for="acPreferred">❄️ AC Preferred</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="petFriendly" value="pet-friendly">
+                        <label for="petFriendly">🐕 Pet Friendly</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preferences-section">
+                <h4>👥 Gender Preferences</h4>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="radio" name="genderPref" id="maleOnly" value="male">
+                        <label for="maleOnly">👨 Male Only</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="radio" name="genderPref" id="femaleOnly" value="female">
+                        <label for="femaleOnly">👩 Female Only</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="radio" name="genderPref" id="noGenderPref" value="no-preference" checked>
+                        <label for="noGenderPref">🤝 No Preference</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preferences-section">
+                <h4>💰 Cost Sharing Method</h4>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="radio" name="costSharing" id="splitEqually" value="split-equally" checked>
+                        <label for="splitEqually">⚖️ Split Equally</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="radio" name="costSharing" id="payByDistance" value="pay-by-distance">
+                        <label for="payByDistance">📏 Pay by Distance</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="radio" name="costSharing" id="creatorPays" value="creator-pays">
+                        <label for="creatorPays">💳 I'll Pay All</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="radio" name="costSharing" id="negotiate" value="negotiate">
+                        <label for="negotiate">💬 Negotiate Later</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <button class="btn-success" onclick="submitTrip()" style="padding: 15px; font-size: 16px;">
+                🚗 Create Trip & Find Partners
+            </button>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="config.js"></script>
+    <script src="network-utils.js"></script>
+    <script>
+        let map, fromMarker, toMarker, routeLine, currentLocationMarker;
+        let currentPosition = null;
+        let userCity = 'Bangalore';
+        let searchTimeout = null;
+        let userLocation = null;
+
+        // Enhanced Bangalore locations for faster search
+        const bangaloreAreas = [
+            'Koramangala', 'Whitefield', 'Electronic City', 'MG Road', 'Indiranagar', 'Marathahalli',
+            'Banashankari', 'Jayanagar', 'BTM Layout', 'HSR Layout', 'Hebbal', 'Yeshwanthpur',
+            'Rajajinagar', 'Malleshwaram', 'Basavanagudi', 'JP Nagar', 'Bellandur', 'Sarjapur',
+            'Outer Ring Road', 'Silk Board', 'Domlur', 'Ulsoor', 'Frazer Town', 'Richmond Town',
+            'Shivajinagar', 'Sadashivanagar', 'RT Nagar', 'Kalyan Nagar', 'Banaswadi', 'Ramamurthy Nagar',
+            'KR Puram', 'Mahadevapura', 'Brookefield', 'Varthur', 'Kadugodi', 'Hoodi', 'Garudacharpalya',
+            'Kundalahalli', 'Thubarahalli', 'Channasandra', 'Ramagondanahalli', 'Pattandur Agrahara',
+            'Gunjur', 'Varthur Road', 'Sarjapur Road', 'Hosur Road', 'Bannerghatta Road', 'Kanakapura Road',
+            'Mysore Road', 'Tumkur Road', 'Bellary Road', 'Old Airport Road', 'Airport Road', 'Hennur Road',
+            'Thanisandra', 'Yelahanka', 'Devanahalli', 'Bagalur', 'Chikkaballapur Road', 'Doddaballapur Road',
+            'Nelamangala', 'Magadi Road', 'Rajarajeshwari Nagar', 'Vijayanagar', 'Nagarbhavi', 'Kengeri',
+            'Bidadi', 'Ramanagara', 'Channapatna', 'Mandya Road', 'Kolar Road', 'Hoskote', 'Devanahalli Road'
+        ];
+
+        function initMap() {
+            // Initialize OpenStreetMap with Leaflet
+            map = L.map('map').setView([12.9716, 77.5946], 13);
+            
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+            
+            getCurrentLocation();
+        }
+
+        async function getCurrentLocation() {
+            try {
+                const position = await new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, reject, {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    });
+                });
+                
+                currentPosition = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude,
+                    accuracy: position.coords.accuracy
+                };
+                
+                userLocation = currentPosition;
+                
+                map.setView([currentPosition.lat, currentPosition.lng], 15);
+                
+                currentLocationMarker = L.marker([currentPosition.lat, currentPosition.lng], {
+                    icon: L.divIcon({
+                        html: '<div style="background: #4285f4; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 2px #4285f4;"></div>',
+                        iconSize: [16, 16],
+                        className: 'current-location-marker'
+                    })
+                }).addTo(map);
+                
+                const address = await reverseGeocode(currentPosition.lat, currentPosition.lng);
+                userCity = address.split(',').find(part => 
+                    part.toLowerCase().includes('bangalore') ||
+                    part.toLowerCase().includes('mumbai') ||
+                    part.toLowerCase().includes('delhi')
+                )?.trim() || 'Bangalore';
+                
+                document.getElementById('tripFrom').placeholder = `📍 Current location`;
+                
+            } catch (error) {
+                console.error('Location error:', error);
+                map.setView([12.9716, 77.5946], 13);
+                userCity = 'Bangalore';
+            }
+        }
+
+        async function reverseGeocode(lat, lng) {
+            try {
+                const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`;
+                const response = await fetch(url, {
+                    headers: { 'User-Agent': 'PartnerUp-App/1.0' }
+                });
+                const data = await response.json();
+                
+                if (data.display_name) {
+                    return data.display_name;
+                }
+                return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            } catch (error) {
+                return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            }
+        }
+
+
+
+        
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                    Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+
+
+        function getSelectedPreferences() {
+            const comfortPrefs = [];
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+                comfortPrefs.push(cb.value);
+            });
+            
+            const genderPref = document.querySelector('input[name="genderPref"]:checked')?.value;
+            const costSharing = document.querySelector('input[name="costSharing"]:checked')?.value;
+            
+            return { comfortPrefs, genderPref, costSharing };
+        }
+
+        let meetupTimeout = null;
+        let cityLocations = [];
+        
+        // Preload Bangalore locations for faster search
+        const bangaloreLocations = [
+            { name: 'Koramangala', lat: 12.9279, lng: 77.6271, type: 'area' },
+            { name: 'Whitefield', lat: 12.9698, lng: 77.7500, type: 'area' },
+            { name: 'Electronic City', lat: 12.8456, lng: 77.6603, type: 'area' },
+            { name: 'MG Road', lat: 12.9759, lng: 77.6061, type: 'area' },
+            { name: 'Indiranagar', lat: 12.9719, lng: 77.6412, type: 'area' },
+            { name: 'Marathahalli', lat: 12.9591, lng: 77.6974, type: 'area' },
+            { name: 'Banashankari', lat: 12.9250, lng: 77.5500, type: 'area' },
+            { name: 'Jayanagar', lat: 12.9279, lng: 77.5937, type: 'area' },
+            { name: 'BTM Layout', lat: 12.9165, lng: 77.6101, type: 'area' },
+            { name: 'HSR Layout', lat: 12.9082, lng: 77.6476, type: 'area' },
+            { name: 'Hebbal', lat: 13.0358, lng: 77.5970, type: 'area' },
+            { name: 'Yeshwanthpur', lat: 13.0280, lng: 77.5540, type: 'area' },
+            { name: 'Rajajinagar', lat: 12.9991, lng: 77.5554, type: 'area' },
+            { name: 'Malleshwaram', lat: 13.0031, lng: 77.5750, type: 'area' },
+            { name: 'Basavanagudi', lat: 12.9423, lng: 77.5737, type: 'area' },
+            { name: 'JP Nagar', lat: 12.9082, lng: 77.5854, type: 'area' },
+            { name: 'Silk Board', lat: 12.9176, lng: 77.6227, type: 'junction' },
+            { name: 'Bellandur', lat: 12.9258, lng: 77.6815, type: 'area' },
+            { name: 'Sarjapur Road', lat: 12.9010, lng: 77.6953, type: 'road' },
+            { name: 'Outer Ring Road', lat: 12.9698, lng: 77.7500, type: 'road' },
+            
+            // Popular meetup spots
+            { name: 'Forum Mall Koramangala', lat: 12.9279, lng: 77.6271, type: 'mall' },
+            { name: 'UB City Mall', lat: 12.9716, lng: 77.5946, type: 'mall' },
+            { name: 'Phoenix MarketCity', lat: 12.9698, lng: 77.7500, type: 'mall' },
+            { name: 'Orion Mall', lat: 12.9991, lng: 77.5554, type: 'mall' },
+            { name: 'Cubbon Park', lat: 12.9716, lng: 77.5946, type: 'park' },
+            { name: 'Lalbagh', lat: 12.9507, lng: 77.5848, type: 'park' },
+            { name: 'MG Road Metro', lat: 12.9759, lng: 77.6061, type: 'metro' },
+            { name: 'Indiranagar Metro', lat: 12.9719, lng: 77.6412, type: 'metro' },
+            { name: 'Majestic Bus Station', lat: 12.9767, lng: 77.5718, type: 'bus' },
+            { name: 'Kempegowda Airport', lat: 13.1986, lng: 77.7066, type: 'airport' },
+            
+            // Popular cafes and restaurants
+            { name: 'Cafe Coffee Day Forum', lat: 12.9279, lng: 77.6271, type: 'cafe' },
+            { name: 'Starbucks UB City', lat: 12.9716, lng: 77.5946, type: 'cafe' },
+            { name: 'MTR Lalbagh Road', lat: 12.9507, lng: 77.5848, type: 'restaurant' },
+            { name: 'Vidyarthi Bhavan', lat: 12.9423, lng: 77.5737, type: 'restaurant' },
+            { name: 'Toit Rajajinagar', lat: 12.9991, lng: 77.5554, type: 'restaurant' },
+            
+            // Petrol bunks
+            { name: 'HP Petrol MG Road', lat: 12.9759, lng: 77.6061, type: 'fuel' },
+            { name: 'Indian Oil Koramangala', lat: 12.9279, lng: 77.6271, type: 'fuel' },
+            { name: 'Shell Whitefield', lat: 12.9698, lng: 77.7500, type: 'fuel' },
+            
+            // Hospitals
+            { name: 'Manipal Hospital', lat: 12.9279, lng: 77.6271, type: 'hospital' },
+            { name: 'Apollo Hospital', lat: 12.9719, lng: 77.6412, type: 'hospital' },
+            { name: 'Fortis Hospital', lat: 12.9250, lng: 77.5500, type: 'hospital' },
+            
+            // Shops
+            { name: 'Commercial Street', lat: 12.9759, lng: 77.6061, type: 'shop' },
+            { name: 'Brigade Road Shops', lat: 12.9759, lng: 77.6061, type: 'shop' },
+            { name: 'Chickpet Market', lat: 12.9716, lng: 77.5946, type: 'shop' }
+        ];
+        
+        function initializeCityLocations() {
+            cityLocations = bangaloreLocations;
+        }
+        
+        function showMeetupSearch() {
+            const category = document.getElementById('meetupCategory').value;
+            const searchContainer = document.getElementById('meetupSearchContainer');
+            const searchInput = document.getElementById('meetupSearch');
+            
+            if (category) {
+                const categoryNames = {
+                    'fuel': 'petrol bunks',
+                    'cafe': 'cafes',
+                    'restaurant': 'restaurants',
+                    'bus_station': 'bus stops',
+                    'subway_station': 'metro stations',
+                    'shopping_mall': 'shopping malls',
+                    'park': 'parks',
+                    'hospital': 'hospitals',
+                    'shop': 'shops'
+                };
+                searchInput.placeholder = `Search ${categoryNames[category]} near you...`;
+                searchContainer.style.display = 'block';
+                searchInput.focus();
+            } else {
+                searchContainer.style.display = 'none';
+                document.getElementById('meetupSuggestions').style.display = 'none';
+            }
+        }
+        
+        async function showMeetupSuggestions() {
+            const category = document.getElementById('meetupCategory').value;
+            const input = document.getElementById('meetupSearch');
+            const suggestionsDiv = document.getElementById('meetupSuggestions');
+            const query = input.value.trim();
+            
+            if (!category || query.length < 2) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+            
+            if (meetupTimeout) clearTimeout(meetupTimeout);
+            
+            meetupTimeout = setTimeout(async () => {
+                try {
+                    const suggestions = await searchMeetupPoints(category, query);
+                    displayMeetupSuggestions(suggestions);
+                } catch (error) {
+                    console.error('Meetup search error:', error);
+                    suggestionsDiv.style.display = 'none';
+                }
+            }, 300);
+        }
+        
+        async function searchMeetupPoints(category, query) {
+            if (!userLocation) return [];
+            
+            // First search in preloaded city locations for instant results
+            const localResults = searchLocalLocations(category, query);
+            
+            // Then search online for more comprehensive results
+            const onlineResults = await searchOnlineLocations(category, query);
+            
+            // Combine and deduplicate results
+            const allResults = [...localResults, ...onlineResults];
+            const uniqueResults = allResults.filter((result, index, self) => 
+                index === self.findIndex(r => r.name === result.name)
+            );
+            
+            return uniqueResults.sort((a, b) => a.distance - b.distance).slice(0, 8);
+        }
+        
+        function searchLocalLocations(category, query) {
+            if (!cityLocations.length) return [];
+            
+            const categoryMap = {
+                'fuel': ['fuel'],
+                'cafe': ['cafe'],
+                'restaurant': ['restaurant'],
+                'bus_station': ['bus'],
+                'subway_station': ['metro'],
+                'shopping_mall': ['mall'],
+                'park': ['park'],
+                'hospital': ['hospital'],
+                'shop': ['shop', 'area']
+            };
+            
+            const validTypes = categoryMap[category] || [];
+            
+            return cityLocations
+                .filter(location => {
+                    const matchesType = validTypes.includes(location.type);
+                    const matchesQuery = location.name.toLowerCase().includes(query.toLowerCase());
+                    return matchesType && matchesQuery;
+                })
+                .map(location => {
+                    const distance = calculateDistance(
+                        userLocation.lat, userLocation.lng,
+                        location.lat, location.lng
+                    );
+                    return {
+                        name: `${location.name}, Bangalore`,
+                        lat: location.lat,
+                        lng: location.lng,
+                        distance: distance
+                    };
+                })
+                .filter(result => result.distance <= 20)
+                .slice(0, 4);
+        }
+        
+        async function searchOnlineLocations(category, query) {
+            try {
+                const baseUrl = 'https://nominatim.openstreetmap.org/search';
+                const searchRadius = 0.05;
+                
+                const categoryKeywords = {
+                    'fuel': 'petrol pump gas station fuel',
+                    'cafe': 'cafe coffee shop',
+                    'restaurant': 'restaurant food',
+                    'bus_station': 'bus stop station',
+                    'subway_station': 'metro station subway',
+                    'shopping_mall': 'mall shopping center',
+                    'park': 'park garden',
+                    'hospital': 'hospital medical',
+                    'shop': 'shop store market'
+                };
+                
+                const searchQuery = `${query} ${categoryKeywords[category]} bangalore`;
+                
+                let searchParams = {
+                    q: searchQuery,
+                    format: 'json',
+                    limit: 6,
+                    addressdetails: 1,
+                    countrycodes: 'in',
+                    viewbox: `${userLocation.lng-searchRadius},${userLocation.lat+searchRadius},${userLocation.lng+searchRadius},${userLocation.lat-searchRadius}`,
+                    bounded: 1
+                };
+                
+                const params = new URLSearchParams(searchParams);
+                const response = await fetch(`${baseUrl}?${params}`, {
+                    headers: { 'User-Agent': 'PartnerUp-App/1.0' }
+                });
+                
+                if (!response.ok) return [];
+                
+                const results = await response.json();
+                return results.filter(result => {
+                    const distance = calculateDistance(
+                        userLocation.lat, userLocation.lng,
+                        parseFloat(result.lat), parseFloat(result.lon)
+                    );
+                    return distance <= 15;
+                }).map(result => ({
+                    name: result.display_name,
+                    lat: parseFloat(result.lat),
+                    lng: parseFloat(result.lon),
+                    distance: calculateDistance(
+                        userLocation.lat, userLocation.lng,
+                        parseFloat(result.lat), parseFloat(result.lon)
+                    )
+                }));
+            } catch (error) {
+                console.error('Online search error:', error);
+                return [];
+            }
+        }
+        
+        function displayMeetupSuggestions(suggestions) {
+            const suggestionsDiv = document.getElementById('meetupSuggestions');
+            
+            if (suggestions.length === 0) {
+                suggestionsDiv.innerHTML = '<div class="suggestion-item" style="color: #999; cursor: default;">🔍 No meetup points found nearby</div>';
+                suggestionsDiv.style.display = 'block';
+                return;
+            }
+            
+            const html = suggestions.map(suggestion => {
+                const parts = suggestion.name.split(',');
+                const mainName = parts[0].trim();
+                const area = parts[1] ? parts[1].trim() : '';
+                const distanceText = suggestion.distance < 1 ? 
+                    `${Math.round(suggestion.distance * 1000)}m away` : 
+                    `${suggestion.distance.toFixed(1)}km away`;
+                
+                return `<div class="suggestion-item" data-action="meetup" data-name="${suggestion.name.replace(/"/g, '&quot;')}" data-lat="${suggestion.lat}" data-lng="${suggestion.lng}">
+                    🤝 <strong>${mainName}</strong><br>
+                    <small style="color: #666;">${area} • ${distanceText}</small>
+                </div>`;
+            }).join('');
+            
+            suggestionsDiv.innerHTML = html;
+            suggestionsDiv.style.display = 'block';
+        }
+        
+        function selectMeetupPoint(name, lat, lng) {
+            const parts = name.split(',');
+            const displayName = parts.slice(0, 2).join(', ');
+            const category = document.getElementById('meetupCategory').value;
+            
+            document.getElementById('meetupSearch').value = displayName;
+            document.getElementById('meetupSuggestions').style.display = 'none';
+            
+            window.meetupCoords = { lat, lng, name: displayName, category };
+            
+            if (map) {
+                if (window.meetupMarker) map.removeLayer(window.meetupMarker);
+                const categoryIcons = {
+                    'fuel': '⛽',
+                    'cafe': '☕',
+                    'restaurant': '🍽️',
+                    'bus_station': '🚌',
+                    'subway_station': '🚇',
+                    'shopping_mall': '🏬',
+                    'park': '🌳',
+                    'hospital': '🏥',
+                    'shop': '🏪'
+                };
+                
+                window.meetupMarker = L.marker([lat, lng], {
+                    icon: L.divIcon({
+                        html: `<div style="background: white; border: 2px solid #007bff; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 14px;">${categoryIcons[category] || '🤝'}</div>`,
+                        iconSize: [24, 24],
+                        className: 'meetup-marker'
+                    })
+                }).addTo(map).bindPopup(`${categoryIcons[category]} Meetup: ${displayName}`);
+            }
+        }
+
+        function showFromSuggestions() {
+            const input = document.getElementById('tripFrom');
+            const suggestionsDiv = document.getElementById('tripFromSuggestions');
+            
+            if (input.value.trim() === '' && currentPosition) {
+                const html = `<div class="suggestion-item" onclick="useCurrentLocation('tripFrom')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 12px; height: 12px; background: #4285f4; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 2px #4285f4;"></div>
+                        <div>
+                            <div style="font-weight: 500; color: #1a73e8;">Current Location</div>
+                            <div style="font-size: 12px; color: #666;">Use your precise location</div>
+                        </div>
+                    </div>
+                </div>`;
+                
+                suggestionsDiv.innerHTML = html;
+                suggestionsDiv.style.display = 'block';
+            }
+        }
+        
+        function showLocationSuggestions(inputId) {
+            const input = document.getElementById(inputId);
+            const suggestionsDiv = document.getElementById(inputId + 'Suggestions');
+            const query = input.value.trim();
+            
+            if (query.length === 0) {
+                if (inputId === 'tripFrom' && currentPosition) {
+                    showFromSuggestions();
+                } else {
+                    suggestionsDiv.style.display = 'none';
+                }
+                return;
+            }
+            
+            if (query.length < 1) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+            
+            if (searchTimeout) clearTimeout(searchTimeout);
+            
+            searchTimeout = setTimeout(() => {
+                if (query.length >= 1) {
+                    searchLocations(query).then(suggestions => {
+                        displaySuggestions(inputId, suggestions, inputId === 'tripFrom');
+                    });
+                }
+            }, 100);
+        }
+        
+
+        
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.location-input-container')) {
+                document.querySelectorAll('.location-suggestions').forEach(div => {
+                    div.style.display = 'none';
+                });
+            }
+        });
+        
+        async function searchLocations(query) {
+            // First get instant local results
+            const localResults = getLocalSuggestions(query);
+            
+            // If we have good local matches, return them immediately
+            if (localResults.length >= 3) {
+                return localResults.slice(0, 5);
+            }
+            
+            // Otherwise combine with online search
+            try {
+                const onlineResults = await searchOnline(query);
+                const combined = [...localResults, ...onlineResults];
+                return removeDuplicates(combined).slice(0, 5);
+            } catch (error) {
+                return localResults.slice(0, 5);
+            }
+        }
+        
+        function getLocalSuggestions(query) {
+            const q = query.toLowerCase().trim();
+            if (q.length < 1) return [];
+            
+            return bangaloreAreas
+                .filter(area => area.toLowerCase().includes(q))
+                .map(area => ({
+                    name: area,
+                    area: 'Bangalore',
+                    fullName: `${area}, Bangalore`,
+                    lat: getAreaCoordinates(area).lat,
+                    lng: getAreaCoordinates(area).lng
+                }))
+                .slice(0, 5);
+        }
+        
+        function getAreaCoordinates(area) {
+            const coords = {
+                'Koramangala': { lat: 12.9279, lng: 77.6271 },
+                'Whitefield': { lat: 12.9698, lng: 77.7500 },
+                'Electronic City': { lat: 12.8456, lng: 77.6603 },
+                'MG Road': { lat: 12.9759, lng: 77.6061 },
+                'Indiranagar': { lat: 12.9719, lng: 77.6412 },
+                'Marathahalli': { lat: 12.9591, lng: 77.6974 },
+                'Banashankari': { lat: 12.9250, lng: 77.5500 },
+                'Jayanagar': { lat: 12.9279, lng: 77.5937 },
+                'BTM Layout': { lat: 12.9165, lng: 77.6101 },
+                'HSR Layout': { lat: 12.9082, lng: 77.6476 },
+                'Hebbal': { lat: 13.0358, lng: 77.5970 },
+                'Yeshwanthpur': { lat: 13.0280, lng: 77.5540 },
+                'Rajajinagar': { lat: 12.9991, lng: 77.5554 },
+                'Malleshwaram': { lat: 13.0031, lng: 77.5750 },
+                'Basavanagudi': { lat: 12.9423, lng: 77.5737 },
+                'JP Nagar': { lat: 12.9082, lng: 77.5854 },
+                'Bellandur': { lat: 12.9258, lng: 77.6815 },
+                'Sarjapur': { lat: 12.9010, lng: 77.6953 },
+                'Silk Board': { lat: 12.9176, lng: 77.6227 },
+                'Domlur': { lat: 12.9606, lng: 77.6389 },
+                'Ulsoor': { lat: 12.9816, lng: 77.6131 },
+                'Frazer Town': { lat: 12.9895, lng: 77.6245 },
+                'Richmond Town': { lat: 12.9581, lng: 77.6067 },
+                'Shivajinagar': { lat: 12.9895, lng: 77.6006 },
+                'Sadashivanagar': { lat: 13.0067, lng: 77.5889 },
+                'RT Nagar': { lat: 13.0189, lng: 77.5956 },
+                'Kalyan Nagar': { lat: 13.0281, lng: 77.6389 },
+                'Banaswadi': { lat: 13.0117, lng: 77.6533 },
+                'Ramamurthy Nagar': { lat: 13.0200, lng: 77.6700 },
+                'KR Puram': { lat: 13.0067, lng: 77.6967 },
+                'Mahadevapura': { lat: 12.9900, lng: 77.7400 },
+                'Brookefield': { lat: 12.9800, lng: 77.7300 },
+                'Varthur': { lat: 12.9367, lng: 77.7500 },
+                'Kadugodi': { lat: 12.9789, lng: 77.7589 },
+                'Hoodi': { lat: 12.9900, lng: 77.7200 },
+                'Sarjapur Road': { lat: 12.9200, lng: 77.6800 },
+                'Hosur Road': { lat: 12.9000, lng: 77.6200 },
+                'Bannerghatta Road': { lat: 12.9100, lng: 77.5900 },
+                'Kanakapura Road': { lat: 12.9200, lng: 77.5600 },
+                'Mysore Road': { lat: 12.9500, lng: 77.5200 },
+                'Tumkur Road': { lat: 13.0200, lng: 77.5400 },
+                'Bellary Road': { lat: 13.0500, lng: 77.5800 },
+                'Old Airport Road': { lat: 12.9600, lng: 77.6500 },
+                'Airport Road': { lat: 13.1000, lng: 77.6500 },
+                'Hennur Road': { lat: 13.0400, lng: 77.6200 },
+                'Thanisandra': { lat: 13.0700, lng: 77.6400 },
+                'Yelahanka': { lat: 13.1006, lng: 77.5964 },
+                'Devanahalli': { lat: 13.2519, lng: 77.7042 },
+                'Rajarajeshwari Nagar': { lat: 12.9200, lng: 77.5100 },
+                'Vijayanagar': { lat: 12.9700, lng: 77.5300 },
+                'Nagarbhavi': { lat: 12.9578, lng: 77.5089 },
+                'Kengeri': { lat: 12.9078, lng: 77.4856 }
+            };
+            return coords[area] || { lat: 12.9716, lng: 77.5946 };
+        }
+        
+        async function searchOnline(query) {
+            const bbox = '77.3,12.7,77.9,13.2'; // Bangalore bounds
+            const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ' bangalore')}&limit=3&addressdetails=1&viewbox=${bbox}&bounded=1`;
+            
+            const response = await fetch(url, {
+                headers: { 'User-Agent': 'PartnerUp-App/1.0' }
+            });
+            const data = await response.json();
+            
+            return data.map(feature => {
+                const name = feature.name || feature.display_name.split(',')[0];
+                const area = feature.address?.suburb || feature.address?.neighbourhood || 'Bangalore';
+                
+                return {
+                    name: name.trim(),
+                    area: area.trim(),
+                    fullName: `${name.trim()}, ${area.trim()}`,
+                    lat: parseFloat(feature.lat),
+                    lng: parseFloat(feature.lon)
+                };
+            });
+        }
+        
+        function removeDuplicates(results) {
+            const seen = new Set();
+            return results.filter(result => {
+                const key = result.name.toLowerCase();
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+        }
+        
+        function getBoundingBox(lat, lng, radiusKm) {
+            const latDelta = radiusKm / 111.32;
+            const lngDelta = radiusKm / (111.32 * Math.cos(lat * Math.PI / 180));
+            
+            return {
+                north: lat + latDelta,
+                south: lat - latDelta,
+                east: lng + lngDelta,
+                west: lng - lngDelta
+            };
+        }
+        
+        function displaySuggestions(inputId, suggestions, includeCurrentLocation = false) {
+            const suggestionsDiv = document.getElementById(inputId + 'Suggestions');
+            let html = '';
+            
+            if (currentPosition && includeCurrentLocation && inputId === 'tripFrom') {
+                html += `<div class="suggestion-item" onclick="useCurrentLocation('${inputId}')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 12px; height: 12px; background: #4285f4; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 2px #4285f4;"></div>
+                        <div>
+                            <div style="font-weight: 500; color: #1a73e8;">Current Location</div>
+                            <div style="font-size: 12px; color: #666;">Use GPS location</div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+            
+            suggestions.forEach(suggestion => {
+                const safeName = suggestion.fullName.replace(/'/g, '&apos;');
+                html += `<div class="suggestion-item" onclick="selectLocation('${inputId}', '${safeName}', ${suggestion.lat}, ${suggestion.lng})">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 20px; height: 20px; background: #f1f3f4; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px;">📍</div>
+                        <div>
+                            <div style="font-weight: 500;">${suggestion.name}</div>
+                            <div style="font-size: 12px; color: #666;">${suggestion.area}</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            
+            suggestionsDiv.innerHTML = html;
+            suggestionsDiv.style.display = 'block';
+        }
+        
+        function selectLocation(inputId, locationName, lat, lng) {
+            document.getElementById(inputId).value = locationName.replace(/&apos;/g, "'");
+            document.getElementById(inputId + 'Suggestions').style.display = 'none';
+            
+            if (inputId === 'tripFrom') {
+                if (fromMarker) map.removeLayer(fromMarker);
+                fromMarker = L.marker([lat, lng], {
+                    icon: L.divIcon({
+                        html: '<div style="background: #28a745; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">A</div>',
+                        iconSize: [24, 24],
+                        className: 'from-marker'
+                    })
+                }).addTo(map);
+                window.fromCoords = { lat, lng, name: locationName };
+            } else {
+                if (toMarker) map.removeLayer(toMarker);
+                toMarker = L.marker([lat, lng], {
+                    icon: L.divIcon({
+                        html: '<div style="background: #dc3545; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">B</div>',
+                        iconSize: [24, 24],
+                        className: 'to-marker'
+                    })
+                }).addTo(map);
+                window.toCoords = { lat, lng, name: locationName };
+            }
+            
+            updateRoute();
+        }
+        
+        function useCurrentLocation(inputId) {
+            if (!currentPosition) {
+                alert('📍 Location not available. Please enable location access.');
+                return;
+            }
+            
+            reverseGeocode(currentPosition.lat, currentPosition.lng).then(address => {
+                const shortAddress = address.split(',')[0].trim();
+                selectLocation(inputId, `Current Location (${shortAddress})`, currentPosition.lat, currentPosition.lng);
+            });
+        }
+        
+        function setQuickTime(hours) {
+            const now = new Date();
+            now.setHours(now.getHours() + hours);
+            now.setMinutes(Math.round(now.getMinutes() / 15) * 15); // Round to nearest 15 min
+            document.getElementById('tripTime').value = now.toISOString().slice(0, 16);
+            validateDepartureTime();
+            highlightActiveButton(hours);
+        }
+        
+        function setTomorrow() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(9, 0, 0, 0); // 9 AM tomorrow
+            document.getElementById('tripTime').value = tomorrow.toISOString().slice(0, 16);
+            validateDepartureTime();
+            highlightActiveButton('tomorrow');
+        }
+        
+        function highlightActiveButton(type) {
+            document.querySelectorAll('.quick-time-btn').forEach(btn => btn.classList.remove('active'));
+            if (type === 'tomorrow') {
+                document.querySelector('button[onclick="setTomorrow()"]').classList.add('active');
+            } else {
+                document.querySelector(`button[onclick="setQuickTime(${type})"]`).classList.add('active');
+            }
+        }
+        
+        function validateDepartureTime() {
+            const timeInput = document.getElementById('tripTime');
+            const errorMsg = document.getElementById('timeError');
+            const helperMsg = document.getElementById('timeHelper');
+            const selectedTime = new Date(timeInput.value);
+            const now = new Date();
+            const timeDiff = (selectedTime - now) / (1000 * 60); // minutes
+            
+            if (selectedTime <= now) {
+                errorMsg.style.display = 'block';
+                helperMsg.style.display = 'none';
+                timeInput.style.borderColor = '#dc3545';
+                return false;
+            } else if (timeDiff < 30) {
+                errorMsg.style.display = 'none';
+                helperMsg.style.display = 'block';
+                helperMsg.textContent = '⚡ Quick departure - make sure you\'re ready!';
+                helperMsg.style.color = '#ffc107';
+                timeInput.style.borderColor = '#ffc107';
+                return true;
+            } else {
+                errorMsg.style.display = 'none';
+                helperMsg.style.display = 'block';
+                helperMsg.textContent = '✅ Perfect timing!';
+                helperMsg.style.color = '#28a745';
+                timeInput.style.borderColor = '#28a745';
+                return true;
+            }
+        }
+        
+        function updateRoute() {
+            if (!window.fromCoords || !window.toCoords) return;
+            
+            // Remove existing route line
+            if (routeLine) {
+                map.removeLayer(routeLine);
+            }
+            
+            // Draw route line
+            routeLine = L.polyline([
+                [window.fromCoords.lat, window.fromCoords.lng],
+                [window.toCoords.lat, window.toCoords.lng]
+            ], {
+                color: '#4285f4',
+                weight: 4,
+                opacity: 0.8,
+                dashArray: '10, 5'
+            }).addTo(map);
+            
+            // Fit map to show both markers
+            const group = new L.featureGroup([fromMarker, toMarker]);
+            map.fitBounds(group.getBounds().pad(0.1));
+            
+            const distance = calculateDistance(
+                window.fromCoords.lat, window.fromCoords.lng,
+                window.toCoords.lat, window.toCoords.lng
+            );
+            
+            const transport = document.getElementById('tripTransport').value || 'car';
+            const speeds = { car: 25, bus: 15, bike: 20, metro: 30, auto: 20 };
+            const time = Math.round((distance / speeds[transport]) * 60);
+            
+            document.getElementById('routeDistance').textContent = `${distance.toFixed(1)} km`;
+            document.getElementById('routeTime').textContent = `${time} min`;
+            document.getElementById('locationInfo').style.display = 'block';
+        }
+        
+
+
+        const meetupLocations = {
+            'petrol-bunk': [
+                { name: 'HP Petrol Pump - MG Road', address: 'MG Road, Bangalore' },
+                { name: 'Indian Oil - Brigade Road', address: 'Brigade Road, Bangalore' },
+                { name: 'Bharat Petroleum - Koramangala', address: 'Koramangala, Bangalore' },
+                { name: 'Shell Petrol Station - Whitefield', address: 'Whitefield, Bangalore' }
+            ],
+            'cafe': [
+                { name: 'Cafe Coffee Day - Forum Mall', address: 'Forum Mall, Koramangala' },
+                { name: 'Starbucks - UB City Mall', address: 'UB City Mall, Vittal Mallya Road' },
+                { name: 'Third Wave Coffee - Indiranagar', address: '100 Feet Road, Indiranagar' },
+                { name: 'Toit - Rajajinagar', address: 'Rajajinagar, Bangalore' }
+            ],
+            'bus-stop': [
+                { name: 'Majestic Bus Station', address: 'Kempegowda Bus Station, Majestic' },
+                { name: 'Silk Board Bus Stop', address: 'Silk Board Junction' },
+                { name: 'Electronic City Bus Stop', address: 'Electronic City Phase 1' },
+                { name: 'Whitefield Bus Stop', address: 'ITPL Main Road, Whitefield' }
+            ],
+            'metro-station': [
+                { name: 'MG Road Metro Station', address: 'MG Road, Bangalore' },
+                { name: 'Indiranagar Metro Station', address: 'Indiranagar, Bangalore' },
+                { name: 'Koramangala Metro Station', address: 'Koramangala, Bangalore' },
+                { name: 'Whitefield Metro Station', address: 'Whitefield, Bangalore' }
+            ],
+            'mall': [
+                { name: 'Forum Mall', address: 'Koramangala, Bangalore' },
+                { name: 'UB City Mall', address: 'Vittal Mallya Road, Bangalore' },
+                { name: 'Phoenix MarketCity', address: 'Whitefield, Bangalore' },
+                { name: 'Orion Mall', address: 'Rajajinagar, Bangalore' }
+            ],
+            'park': [
+                { name: 'Cubbon Park', address: 'Cubbon Park, Bangalore' },
+                { name: 'Lalbagh Botanical Garden', address: 'Lalbagh, Bangalore' },
+                { name: 'Ulsoor Lake Park', address: 'Ulsoor, Bangalore' },
+                { name: 'Sankey Tank Park', address: 'Sankey Road, Bangalore' }
+            ],
+            'restaurant': [
+                { name: 'MTR - Lalbagh Road', address: 'Lalbagh Road, Bangalore' },
+                { name: 'Vidyarthi Bhavan', address: 'Gandhi Bazaar, Basavanagudi' },
+                { name: 'Corner House Ice Cream', address: 'Residency Road, Bangalore' },
+                { name: 'Koshy\'s Restaurant', address: 'St. Marks Road, Bangalore' }
+            ],
+            'landmark': [
+                { name: 'Vidhana Soudha', address: 'Vidhana Veedhi, Bangalore' },
+                { name: 'Bangalore Palace', address: 'Palace Road, Bangalore' },
+                { name: 'ISKCON Temple', address: 'Rajajinagar, Bangalore' },
+                { name: 'Bull Temple', address: 'Basavanagudi, Bangalore' }
+            ]
+        };
+
+        function showMeetupLocations() {
+            const meetupType = document.getElementById('meetupPoint').value;
+            const locationSelector = document.getElementById('meetupLocationSelector');
+            const specificLocation = document.getElementById('specificMeetupLocation');
+            const label = document.getElementById('meetupLocationLabel');
+            
+            if (meetupType && meetupLocations[meetupType]) {
+                const locations = meetupLocations[meetupType];
+                const meetupText = document.querySelector(`#meetupPoint option[value="${meetupType}"]`).textContent;
+                
+                label.textContent = `📍 Choose ${meetupText}`;
+                
+                specificLocation.innerHTML = '<option value="">Select specific location...</option>';
+                locations.forEach(location => {
+                    const option = document.createElement('option');
+                    option.value = location.name;
+                    option.textContent = `${location.name} - ${location.address}`;
+                    specificLocation.appendChild(option);
+                });
+                
+                locationSelector.style.display = 'block';
+            } else {
+                locationSelector.style.display = 'none';
+            }
+        }
+
+        async function submitTrip() {
+            const submitBtn = document.querySelector('.btn-success');
+            const originalText = submitBtn.textContent;
+            
+            try {
+                // Validate form
+                const from = document.getElementById('tripFrom').value.trim();
+                const to = document.getElementById('tripTo').value.trim();
+                const time = document.getElementById('tripTime').value;
+                const transport = document.getElementById('tripTransport').value;
+                
+                if (!from || !to || !time || !transport) {
+                    alert('❌ Please fill all required fields:\n• Pickup location\n• Destination\n• Departure time\n• Transport mode');
+                    return;
+                }
+                
+                // Validate departure time
+                if (!validateDepartureTime()) {
+                    alert('❌ Please select a valid departure time in the future');
+                    return;
+                }
+                
+                const departureTime = new Date(time);
+                
+                // Show loading state
+                submitBtn.textContent = '🔄 Creating Trip...';
+                submitBtn.disabled = true;
+                
+                const preferences = getSelectedPreferences();
+                const notes = document.getElementById('tripNotes').value.trim();
+                const meetupCategory = document.getElementById('meetupCategory').value;
+                const meetupPoint = document.getElementById('meetupSearch').value.trim();
+                
+                // Calculate estimated cost based on distance and transport
+                let estimatedCost = 100; // default
+                if (window.fromCoords && window.toCoords) {
+                    const distance = calculateDistance(
+                        window.fromCoords.lat, window.fromCoords.lng,
+                        window.toCoords.lat, window.toCoords.lng
+                    );
+                    const costPerKm = { car: 12, bus: 5, bike: 8, metro: 3, auto: 15 };
+                    estimatedCost = Math.round(distance * (costPerKm[transport] || 10));
+                }
+                
+                // Prepare trip data for API
+                const tripData = {
+                    pickupPoint: {
+                        name: from,
+                        coordinates: window.fromCoords ? [window.fromCoords.lng, window.fromCoords.lat] : [77.5946, 12.9716]
+                    },
+                    destination: {
+                        name: to,
+                        coordinates: window.toCoords ? [window.toCoords.lng, window.toCoords.lat] : [77.5946, 12.9716]
+                    },
+                    travelTime: departureTime.toISOString(),
+                    transportMode: transport,
+                    estimatedCost: estimatedCost,
+                    notes: notes,
+                    genderPreference: preferences.genderPref === 'no-preference' ? 'any' : preferences.genderPref,
+                    status: 'open'
+                };
+                
+                // Add meeting point if specified
+                if (meetupPoint && window.meetupCoords) {
+                    tripData.meetingPoint = {
+                        name: meetupPoint,
+                        coordinates: [window.meetupCoords.lng, window.meetupCoords.lat]
+                    };
+                }
+                
+                // Submit to backend
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    alert('❌ Please login to create a trip');
+                    window.location.href = 'test-frontend.html';
+                    return;
+                }
+                
+                console.log('Creating trip with token:', token.substring(0, 20) + '...');
+                console.log('Trip data:', tripData);
+                console.log('API URL:', CONFIG.API_URL || 'http://localhost:5000');
+                
+                const network = new NetworkUtils(CONFIG.API_URL || 'http://localhost:5000');
+                
+                const response = await network.universalFetch('/trips', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(tripData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    // Success message
+                    let successMessage = `🎉 Trip Created Successfully!\n\n📍 Route: ${from} → ${to}\n🕰️ Time: ${departureTime.toLocaleString()}\n🚗 Transport: ${transport}\n💰 Estimated Cost: ₹${estimatedCost}`;
+                    
+                    if (meetupPoint) {
+                        successMessage += `\n🤝 Meetup: ${meetupPoint}`;
+                    }
+                    
+                    successMessage += `\n\n✅ Your trip is now live and visible to other travelers!\n🔍 We'll notify you when someone wants to join.`;
+                    
+                    alert(successMessage);
+                    
+                    // Redirect to trip details page
+                    const tripId = result.data?._id || result.trip?._id || Date.now();
+                    setTimeout(() => {
+                        window.location.href = `trip-details.html?id=${tripId}`;
+                    }, 1500);
+                    
+                } else {
+                    console.error('Trip creation failed:', response.status, response.statusText);
+                    const errorText = await response.text();
+                    console.error('Error response:', errorText);
+                    
+                    let errorData;
+                    try {
+                        errorData = JSON.parse(errorText);
+                    } catch {
+                        errorData = { error: errorText || 'Unknown error' };
+                    }
+                    
+                    const errorMsg = errorData.error || errorData.message || `HTTP ${response.status}: ${response.statusText}`;
+                    throw new Error(errorMsg);
+                }
+                
+            } catch (error) {
+                console.error('Trip creation error:', error);
+                console.error('Error stack:', error.stack);
+                
+                // Parse error response
+                let errorMessage = '❌ Failed to create trip';
+                
+                if (error.message.includes('Failed to fetch') || error.message.includes('Network')) {
+                    errorMessage += '\n\nNetwork Error: Please check your internet connection and try again.';
+                } else if (error.message.includes('401') || error.message.includes('token') || error.message.includes('auth')) {
+                    errorMessage += '\n\nAuthentication Error: Your session has expired. Please login again.';
+                    setTimeout(() => window.location.href = 'test-frontend.html', 2000);
+                } else if (error.message.includes('500')) {
+                    errorMessage += '\n\nServer Error: Please try again in a moment.';
+                } else {
+                    errorMessage += `\n\nError: ${error.message}`;
+                }
+                
+                alert(errorMessage);
+                
+                // Reset button
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Set default time to 1 hour from now
+        window.onload = function() {
+            // Check authentication
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('❌ Please login to create a trip');
+                window.location.href = 'test-frontend.html';
+                return;
+            }
+            
+            console.log('User authenticated with token:', token.substring(0, 20) + '...');
+            
+            // Set default departure time to +1 hour
+            setQuickTime(1);
+            
+            // Set minimum time to current time
+            document.getElementById('tripTime').min = new Date().toISOString().slice(0, 16);
+            
+            // Add real-time validation
+            document.getElementById('tripTime').addEventListener('input', validateDepartureTime);
+            
+            initMap();
+            initializeCityLocations();
+        };
+        
+        function updateMap() {
+            // Keep for compatibility
+        }
+    </script>
+</body>
+</html>

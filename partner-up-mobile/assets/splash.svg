@@ -1,0 +1,29 @@
+<svg width="1284" height="2778" viewBox="0 0 1284 2778" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="splashBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#007bff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0056b3;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1284" height="2778" fill="url(#splashBg)"/>
+  
+  <!-- Centered logo -->
+  <g transform="translate(642,1389)">
+    <!-- Letter P -->
+    <path d="M-80,-133 L-80,133 L-53,133 L-53,13 L13,13 C53,13 80,-13 80,-53 L80,-80 C80,-120 53,-133 13,-133 Z M-53,-107 L13,-107 C27,-107 40,-93 40,-80 L40,-53 C40,-40 27,-27 13,-27 L-53,-27 Z" fill="white"/>
+    
+    <!-- Connection elements -->
+    <circle cx="93" cy="-67" r="17" fill="white" opacity="0.9"/>
+    <circle cx="93" cy="67" r="17" fill="white" opacity="0.9"/>
+    <line x1="53" y1="-53" x2="76" y2="-67" stroke="white" stroke-width="5" stroke-linecap="round"/>
+    <line x1="53" y1="53" x2="76" y2="67" stroke="white" stroke-width="5" stroke-linecap="round"/>
+    
+    <!-- Route path -->
+    <path d="M-133,100 Q-67,67 0,100 Q67,133 133,100" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
+  </g>
+  
+  <!-- App name -->
+  <text x="642" y="1600" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="48" font-weight="300">Partner Up</text>
+</svg>

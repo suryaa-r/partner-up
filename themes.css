@@ -1,0 +1,205 @@
+/* Partner Up Primary Theme */
+
+:root {
+  --primary-color: #F43657;
+  --button-text: #FFF7F2;
+  --background: #FFF7F2;
+  --background-alt: #F8F8F8;
+  --title-text: #2C2C2C;
+  --subtext: #7A7A7A;
+  --card-bg: #FFFFFF;
+  --border-color: #E5E5E5;
+}
+
+/* Apply theme variables */
+body {
+  background: var(--background) !important;
+  color: var(--title-text) !important;
+}
+
+.header {
+  background: var(--primary-color) !important;
+  color: var(--button-text) !important;
+}
+
+.card {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.btn-primary, button.btn-primary {
+  background: var(--primary-color) !important;
+  color: var(--button-text) !important;
+  border: none !important;
+}
+
+.btn-primary:hover {
+  background: #d12a47 !important;
+}
+
+.trip-card {
+  background: var(--card-bg) !important;
+  border-left-color: var(--primary-color) !important;
+}
+
+.subtext, .trip-details, .partner-bio {
+  color: var(--subtext) !important;
+}
+
+.interest-tag {
+  background: var(--primary-color) !important;
+  color: var(--button-text) !important;
+}
+
+.btn-accept {
+  background: var(--primary-color) !important;
+  color: var(--button-text) !important;
+}
+
+.btn-search {
+  background: var(--primary-color) !important;
+  color: var(--button-text) !important;
+}
+
+.submit-btn {
+  background: var(--primary-color) !important;
+  color: var(--button-text) !important;
+}
+
+/* Sidebar Theme */
+.sidebar {
+  background: var(--card-bg) !important;
+  color: var(--title-text) !important;
+}
+
+.sidebar-header {
+  background: var(--primary-color) !important;
+  color: var(--button-text) !important;
+}
+
+.menu-item {
+  color: var(--title-text) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+.menu-item:hover {
+  background: var(--background-alt) !important;
+}
+
+.sidebar-footer {
+  border-top-color: var(--border-color) !important;
+}
+
+/* Interactive Effects */
+.card {
+  transition: all 0.3s ease !important;
+}
+
+.card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(244, 54, 87, 0.15) !important;
+}
+
+.btn-primary {
+  transition: all 0.3s ease !important;
+  box-shadow: 0 2px 4px rgba(244, 54, 87, 0.2) !important;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(244, 54, 87, 0.3) !important;
+}
+
+.action-card {
+  transition: all 0.3s ease !important;
+}
+
+.action-card:hover {
+  border-color: var(--primary-color) !important;
+  background: var(--background-alt) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 6px 16px rgba(244, 54, 87, 0.15) !important;
+}
+
+.trip-card {
+  transition: all 0.3s ease !important;
+}
+
+.trip-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 16px rgba(244, 54, 87, 0.1) !important;
+}
+
+.profile-pic {
+  transition: all 0.3s ease !important;
+}
+
+.profile-pic:hover {
+  transform: scale(1.05) !important;
+  box-shadow: 0 4px 12px rgba(244, 54, 87, 0.2) !important;
+}
+
+.interest-tag {
+  transition: all 0.2s ease !important;
+}
+
+.interest-tag:hover {
+  transform: scale(1.05) !important;
+  box-shadow: 0 2px 6px rgba(244, 54, 87, 0.3) !important;
+}
+
+/* Animated Elements */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  animation: fadeInUp 0.5s ease-out !important;
+}
+
+/* Focus States */
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 2px rgba(244, 54, 87, 0.2) !important;
+  outline: none !important;
+}
+
+/* Status Colors */
+.status.success {
+  background: rgba(244, 54, 87, 0.1) !important;
+  border-color: var(--primary-color) !important;
+  color: var(--primary-color) !important;
+}
+
+.kyc-verified {
+  background: rgba(244, 54, 87, 0.1) !important;
+  color: var(--primary-color) !important;
+}
+
+/* Centered Headers */
+.header h1, .header h2, .header h3 {
+  text-align: center !important;
+  margin: 0 !important;
+  flex: 1 !important;
+}
+
+.header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.back-btn {
+  flex-shrink: 0 !important;
+}
+
+.header > *:last-child:not(.back-btn) {
+  flex-shrink: 0 !important;
+}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate Trip - Partner Up</title>
+    <link rel="stylesheet" href="responsive-styles.css">
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; }
+        .back-btn { background: none; border: none; color: white; font-size: 18px; cursor: pointer; }
+        .container { max-width: 600px; margin: 20px auto; padding: 20px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .partner-info { display: flex; gap: 15px; align-items: center; margin-bottom: 20px; }
+        .partner-pic { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
+        .rating-section { margin: 20px 0; }
+        .stars { display: flex; gap: 5px; margin: 10px 0; }
+        .star { font-size: 30px; cursor: pointer; color: #ddd; transition: color 0.2s; }
+        .star.active { color: #ffc107; }
+        .trust-level { display: flex; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+        .trust-btn { padding: 8px 16px; border: 2px solid #ddd; border-radius: 20px; cursor: pointer; background: white; }
+        .trust-btn.selected { border-color: #007bff; background: #007bff; color: white; }
+        .submit-btn { width: 100%; padding: 15px; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; resize: vertical; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">←</button>
+        <h2>Rate Your Trip Partner</h2>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="partner-info">
+                <img id="partnerPic" class="partner-pic" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face" alt="Partner">
+                <div>
+                    <h3 id="partnerName">Alex Smith</h3>
+                    <p id="tripRoute">Koramangala → Electronic City</p>
+                    <p style="color: #666;">Trip completed successfully ✅</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="rating-section">
+                <h4>⭐ Overall Rating</h4>
+                <div class="stars" id="ratingStars">
+                    <span class="star" onclick="setRating(1)">★</span>
+                    <span class="star" onclick="setRating(2)">★</span>
+                    <span class="star" onclick="setRating(3)">★</span>
+                    <span class="star" onclick="setRating(4)">★</span>
+                    <span class="star" onclick="setRating(5)">★</span>
+                </div>
+                <p id="ratingText">Click to rate</p>
+            </div>
+
+            <div class="rating-section">
+                <h4>🛡️ Trust Level</h4>
+                <div class="trust-level">
+                    <div class="trust-btn" onclick="setTrust(this, 'high')">🟢 High Trust</div>
+                    <div class="trust-btn" onclick="setTrust(this, 'medium')">🟡 Medium Trust</div>
+                    <div class="trust-btn" onclick="setTrust(this, 'low')">🔴 Low Trust</div>
+                </div>
+            </div>
+
+            <div class="rating-section">
+                <h4>💬 Comments (Optional)</h4>
+                <textarea id="comments" rows="4" placeholder="Share your experience with this travel partner..."></textarea>
+            </div>
+
+            <button class="submit-btn" onclick="submitRating()">Submit Rating</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedRating = 0;
+        let selectedTrust = '';
+
+        function setRating(rating) {
+            selectedRating = rating;
+            const stars = document.querySelectorAll('.star');
+            const ratingText = document.getElementById('ratingText');
+            
+            stars.forEach((star, index) => {
+                star.classList.toggle('active', index < rating);
+            });
+
+            const texts = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+            ratingText.textContent = texts[rating];
+        }
+
+        function setTrust(element, level) {
+            document.querySelectorAll('.trust-btn').forEach(btn => btn.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedTrust = level;
+        }
+
+        function submitRating() {
+            if (selectedRating === 0) {
+                alert('Please select a rating');
+                return;
+            }
+            if (!selectedTrust) {
+                alert('Please select a trust level');
+                return;
+            }
+
+            const comments = document.getElementById('comments').value;
+            const partnerName = document.getElementById('partnerName').textContent;
+            
+            alert(`✅ Rating submitted successfully!\n\nRating: ${selectedRating} stars\nTrust: ${selectedTrust}\nPartner: ${partnerName}`);
+            
+            // Save to localStorage for demo
+            const ratings = JSON.parse(localStorage.getItem('ratings') || '[]');
+            ratings.push({
+                partner: partnerName,
+                rating: selectedRating,
+                trust: selectedTrust,
+                comments: comments,
+                date: new Date().toISOString()
+            });
+            localStorage.setItem('ratings', JSON.stringify(ratings));
+            
+            window.location.href = 'dashboard.html';
+        }
+
+        // Load trip data from URL params
+        function loadTripData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const partner = urlParams.get('partner') || 'Alex Smith';
+            const route = urlParams.get('route') || 'Koramangala → Electronic City';
+            
+            document.getElementById('partnerName').textContent = partner;
+            document.getElementById('tripRoute').textContent = route;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadTripData);
+    </script>
+</body>
+</html>

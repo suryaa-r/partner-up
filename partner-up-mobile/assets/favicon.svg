@@ -1,0 +1,16 @@
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="faviconBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#007bff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0056b3;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="48" height="48" rx="8" fill="url(#faviconBg)"/>
+  
+  <!-- Simplified P -->
+  <g transform="translate(24,24)">
+    <path d="M-8,-12 L-8,12 L-5,12 L-5,1 L1,1 C5,1 8,-2 8,-6 L8,-8 C8,-12 5,-12 1,-12 Z M-5,-9 L1,-9 C3,-9 4,-8 4,-6 C4,-4 3,-3 1,-3 L-5,-3 Z" fill="white"/>
+  </g>
+</svg>

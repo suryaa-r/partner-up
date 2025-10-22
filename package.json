@@ -1,0 +1,26 @@
+{
+  "name": "partner-up-frontend",
+  "version": "1.0.0",
+  "description": "Partner Up - Frontend Web Application",
+  "main": "test-frontend.html",
+  "scripts": {
+    "start": "npx http-server . -p 3000 -c-1",
+    "dev": "npx http-server . -p 3000 -c-1",
+    "build": "echo 'Static files ready for deployment'",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "http-server": "^14.1.1"
+  },
+  "devDependencies": {
+    "vercel": "^32.5.0"
+  },
+  "keywords": [
+    "travel",
+    "rideshare",
+    "companion",
+    "frontend"
+  ],
+  "author": "Partner Up Team",
+  "license": "MIT"
+}

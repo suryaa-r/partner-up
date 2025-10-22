@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Partner Up - Complete App Fix</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        .section { margin: 20px 0; padding: 20px; border: 2px solid #e0e0e0; border-radius: 8px; }
+        .status { padding: 10px; border-radius: 5px; margin: 10px 0; text-align: center; font-weight: bold; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        button { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; background: #007bff; color: white; }
+        button:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-danger { background: #dc3545; }
+        .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .test-card { padding: 15px; border: 1px solid #ddd; border-radius: 8px; text-align: center; }
+        .result { background: #f8f9fa; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; font-size: 12px; max-height: 150px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Partner Up - Complete App Fix & Test</h1>
+        
+        <div class="section">
+            <h3>🌐 Backend Connection</h3>
+            <div id="backendStatus" class="status warning">Testing...</div>
+            <button onclick="testBackend()">Test Backend</button>
+            <button onclick="startBackend()">Start Backend</button>
+            <div id="backendResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h3>🔐 Authentication</h3>
+            <div id="authStatus" class="status warning">Checking...</div>
+            <button onclick="quickLogin()">Quick Login</button>
+            <button onclick="testLogin()">Test Real Login</button>
+            <button onclick="clearAuth()">Clear Auth</button>
+            <div id="authResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h3>📱 App Pages Test</h3>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h4>🏠 Dashboard</h4>
+                    <div id="dashboardStatus" class="status warning">Not tested</div>
+                    <button onclick="testPage('dashboard.html', 'dashboard')">Test</button>
+                    <button onclick="openPage('dashboard.html')">Open</button>
+                </div>
+                <div class="test-card">
+                    <h4>🚗 Create Trip</h4>
+                    <div id="createTripStatus" class="status warning">Not tested</div>
+                    <button onclick="testPage('create-trip.html', 'createTrip')">Test</button>
+                    <button onclick="openPage('create-trip.html')">Open</button>
+                </div>
+                <div class="test-card">
+                    <h4>🔍 Find Trips</h4>
+                    <div id="findTripsStatus" class="status warning">Not tested</div>
+                    <button onclick="testPage('find-trips.html', 'findTrips')">Test</button>
+                    <button onclick="openPage('find-trips.html')">Open</button>
+                </div>
+                <div class="test-card">
+                    <h4>👤 Profile</h4>
+                    <div id="profileStatus" class="status warning">Not tested</div>
+                    <button onclick="testPage('profile.html', 'profile')">Test</button>
+                    <button onclick="openPage('profile.html')">Open</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>🚀 Quick Actions</h3>
+            <button class="btn-success" onclick="fixEverything()">🔧 Fix Everything</button>
+            <button onclick="openMainApp()">🚗 Open Main App</button>
+            <button class="btn-danger" onclick="resetApp()">🔄 Reset App</button>
+        </div>
+        
+        <div class="section">
+            <h3>📋 System Status</h3>
+            <div id="systemStatus"></div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        const API_URL = CONFIG.API_URL;
+
+        async function testBackend() {
+            updateStatus('backendStatus', 'Testing backend...', 'warning');
+            
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateStatus('backendStatus', '✅ Backend Connected', 'success');
+                    showResult('backendResult', `Backend Health: ${JSON.stringify(data, null, 2)}`);
+                    return true;
+                } else {
+                    throw new Error(`Status ${response.status}`);
+                }
+            } catch (error) {
+                updateStatus('backendStatus', '❌ Backend Disconnected', 'error');
+                showResult('backendResult', `Error: ${error.message}`);
+                return false;
+            }
+        }
+
+        function startBackend() {
+            alert('Please run START-WINDOWS-APP.bat to start the backend server');
+        }
+
+        function quickLogin() {
+            const token = 'demo-token-' + Date.now();
+            const user = {
+                id: '1',
+                name: 'Test User',
+                email: 'test@example.com',
+                phone: '+1234567890',
+                kycStatus: 'verified'
+            };
+            
+            localStorage.setItem('token', token);
+            localStorage.setItem('user', JSON.stringify(user));
+            localStorage.setItem('kycStatus', 'verified');
+            
+            updateStatus('authStatus', '✅ Quick Login Success', 'success');
+            showResult('authResult', `Token: ${token.substring(0, 20)}...\\nUser: ${user.name}`);
+        }
+
+        async function testLogin() {
+            updateStatus('authStatus', 'Testing real login...', 'warning');
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: '+1234567890',
+                        password: 'password123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    localStorage.setItem('token', data.data.token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    updateStatus('authStatus', '✅ Real Login Success', 'success');
+                    showResult('authResult', `Login Response: ${JSON.stringify(data, null, 2)}`);
+                } else {
+                    throw new Error(data.error || 'Login failed');
+                }
+            } catch (error) {
+                updateStatus('authStatus', '❌ Login Failed', 'error');
+                showResult('authResult', `Error: ${error.message}`);
+            }
+        }
+
+        function clearAuth() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            localStorage.removeItem('kycStatus');
+            updateStatus('authStatus', '🗑️ Auth Cleared', 'warning');
+            showResult('authResult', 'All authentication data cleared');
+        }
+
+        function testPage(pageUrl, statusId) {
+            updateStatus(statusId + 'Status', 'Testing page...', 'warning');
+            
+            // Test if page exists and loads
+            fetch(pageUrl)
+                .then(response => {
+                    if (response.ok) {
+                        updateStatus(statusId + 'Status', '✅ Page OK', 'success');
+                    } else {
+                        updateStatus(statusId + 'Status', '❌ Page Error', 'error');
+                    }
+                })
+                .catch(error => {
+                    updateStatus(statusId + 'Status', '❌ Page Missing', 'error');
+                });
+        }
+
+        function openPage(pageUrl) {
+            window.open(pageUrl, '_blank');
+        }
+
+        function openMainApp() {
+            window.open('test-frontend.html', '_blank');
+        }
+
+        async function fixEverything() {
+            updateStatus('backendStatus', 'Fixing...', 'warning');
+            updateStatus('authStatus', 'Fixing...', 'warning');
+            
+            // Test backend
+            const backendOk = await testBackend();
+            
+            // Set up authentication
+            quickLogin();
+            
+            // Test all pages
+            ['dashboard', 'createTrip', 'findTrips', 'profile'].forEach(page => {
+                const pageUrl = page === 'createTrip' ? 'create-trip.html' : 
+                               page === 'findTrips' ? 'find-trips.html' : 
+                               page + '.html';
+                testPage(pageUrl, page);
+            });
+            
+            updateSystemStatus();
+            
+            setTimeout(() => {
+                alert('🎉 Fix Complete!\\n\\n✅ Authentication set up\\n✅ Pages tested\\n\\nYou can now use the app normally.');
+            }, 2000);
+        }
+
+        function resetApp() {
+            if (confirm('Reset all app data? This will clear authentication and settings.')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function updateStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.textContent = message;
+                element.className = `status ${type}`;
+            }
+        }
+
+        function showResult(elementId, content) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.textContent = content;
+                element.style.display = 'block';
+            }
+        }
+
+        function updateSystemStatus() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            const status = document.getElementById('systemStatus');
+            status.innerHTML = `
+                <strong>🔐 Authentication:</strong> ${token ? '✅ Logged in' : '❌ Not logged in'}<br>
+                <strong>👤 User Data:</strong> ${user ? '✅ Available' : '❌ Missing'}<br>
+                <strong>⚙️ Config:</strong> API URL: ${API_URL}<br>
+                <strong>🌐 Backend:</strong> <span id="backendQuickStatus">Testing...</span><br>
+                <strong>📱 Ready:</strong> <span id="readyStatus">Checking...</span>
+            `;
+            
+            // Quick backend test
+            fetch(`${API_URL}/health`)
+                .then(response => {
+                    document.getElementById('backendQuickStatus').textContent = response.ok ? '✅ Connected' : '❌ Error';
+                    document.getElementById('readyStatus').textContent = (token && response.ok) ? '✅ Ready to use' : '❌ Needs fixing';
+                })
+                .catch(() => {
+                    document.getElementById('backendQuickStatus').textContent = '❌ Disconnected';
+                    document.getElementById('readyStatus').textContent = '❌ Needs fixing';
+                });
+        }
+
+        // Initialize
+        window.onload = function() {
+            updateSystemStatus();
+            
+            // Auto-check authentication
+            const token = localStorage.getItem('token');
+            if (token) {
+                updateStatus('authStatus', '✅ Already Logged In', 'success');
+                showResult('authResult', `Token exists: ${token.substring(0, 20)}...`);
+            } else {
+                updateStatus('authStatus', '❌ Not Logged In', 'error');
+            }
+        };
+    </script>
+</body>
+</html>

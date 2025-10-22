@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Partner Up",
+    "slug": "partner-up-travel",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#007bff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.partnerup.travel",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "This app uses location to help you find travel companions and share your location for safety.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "This app uses location to help you find travel companions and share your location for safety.",
+        "NSCameraUsageDescription": "This app uses camera for profile photos and emergency evidence capture.",
+        "NSPhotoLibraryUsageDescription": "This app accesses photo library to select profile pictures."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#007bff"
+      },
+      "package": "com.partnerup.travel",
+      "versionCode": 1,
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1cd496d6-f76d-4ab3-8c6f-4e2f158ccd61"
+      }
+    },
+    "owner": "Suryaa2003",
+    "privacy": "public",
+    "platforms": ["ios", "android", "web"]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "deployment": {
+    "backend": {
+      "platforms": {
+        "heroku": {
+          "app_name": "partner-up-backend",
+          "region": "us",
+          "stack": "heroku-22",
+          "buildpacks": ["heroku/nodejs"],
+          "env_vars": {
+            "NODE_ENV": "production",
+            "NPM_CONFIG_PRODUCTION": "false"
+          },
+          "addons": ["heroku-postgresql:mini"]
+        },
+        "railway": {
+          "service_name": "partner-up-backend",
+          "region": "us-west1",
+          "environment": "production"
+        },
+        "render": {
+          "service_type": "web_service",
+          "name": "partner-up-backend",
+          "region": "oregon",
+          "plan": "starter",
+          "runtime": "node"
+        },
+        "vercel": {
+          "name": "partner-up-backend",
+          "regions": ["iad1"],
+          "functions": {
+            "app/api/**/*.js": {
+              "runtime": "nodejs18.x"
+            }
+          }
+        }
+      },
+      "database": {
+        "mongodb_atlas": {
+          "cluster_name": "partner-up-cluster",
+          "region": "us-east-1",
+          "tier": "M0",
+          "database_name": "partner-up"
+        }
+      }
+    },
+    "frontend": {
+      "platforms": {
+        "netlify": {
+          "site_name": "partner-up-frontend",
+          "build_command": "npm run build",
+          "publish_directory": "dist"
+        },
+        "vercel": {
+          "name": "partner-up-frontend",
+          "framework": "static",
+          "output_directory": "dist"
+        },
+        "github_pages": {
+          "repository": "partner-up-frontend",
+          "branch": "gh-pages"
+        }
+      }
+    },
+    "mobile": {
+      "expo": {
+        "project_name": "partner-up-mobile",
+        "slug": "partner-up",
+        "platforms": ["ios", "android"],
+        "build_type": "managed"
+      }
+    }
+  },
+  "urls": {
+    "development": {
+      "backend": "http://localhost:8080",
+      "frontend": "http://localhost:3000",
+      "database": "mongodb://localhost:27017/partner-up"
+    },
+    "staging": {
+      "backend": "https://staging-api.partner-up.com",
+      "frontend": "https://staging.partner-up.com",
+      "database": "mongodb+srv://staging:password@cluster.mongodb.net/partner-up-staging"
+    },
+    "production": {
+      "backend": "https://api.partner-up.com",
+      "frontend": "https://partner-up.com",
+      "database": "mongodb+srv://production:password@cluster.mongodb.net/partner-up"
+    }
+  },
+  "environment_variables": {
+    "required": [
+      "MONGODB_URI",
+      "JWT_SECRET",
+      "NODE_ENV",
+      "PORT"
+    ],
+    "optional": [
+      "RAZORPAY_KEY_ID",
+      "RAZORPAY_KEY_SECRET",
+      "EMAIL_USER",
+      "EMAIL_PASS",
+      "FRONTEND_URL"
+    ]
+  },
+  "deployment_steps": {
+    "backend": [
+      "1. Set up MongoDB Atlas cluster",
+      "2. Configure environment variables",
+      "3. Deploy to hosting platform",
+      "4. Set up domain and SSL",
+      "5. Configure CORS settings",
+      "6. Test API endpoints"
+    ],
+    "frontend": [
+      "1. Update API URLs in config",
+      "2. Build production assets",
+      "3. Deploy to hosting platform",
+      "4. Set up custom domain",
+      "5. Configure redirects",
+      "6. Test functionality"
+    ],
+    "mobile": [
+      "1. Update config.js with production URLs",
+      "2. Build with Expo",
+      "3. Submit to app stores",
+      "4. Test on devices"
+    ]
+  }
+}

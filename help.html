@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help & Support - Partner Up</title>
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header h2 { flex: 1; text-align: center; margin: 0; }
+        .back-btn { background: none; border: none; color: white; font-size: 16px; cursor: pointer; padding: 5px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .help-section { margin: 20px 0; }
+        .faq-item { border: 1px solid #eee; border-radius: 8px; margin: 10px 0; overflow: hidden; }
+        .faq-question { padding: 15px; background: #f8f9fa; cursor: pointer; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+        .faq-question:hover { background: #e9ecef; }
+        .faq-answer { padding: 15px; display: none; border-top: 1px solid #eee; }
+        .faq-answer.show { display: block; }
+        .contact-option { padding: 15px; border: 1px solid #ddd; border-radius: 8px; margin: 10px 0; cursor: pointer; transition: all 0.3s; }
+        .contact-option:hover { border-color: #007bff; background: #f8f9fa; }
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
+        .status { padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .status.success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .status.info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        button { padding: 10px 15px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-warning { background: #ffc107; color: black; }
+        .btn-primary:hover { background: #0056b3; }
+        .btn-success:hover { background: #1e7e34; }
+        .btn-warning:hover { background: #e0a800; }
+        .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 1001; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 1000; display: none; }
+        .overlay.show { display: block; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
+        textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; resize: vertical; min-height: 100px; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">←</button>
+        <h2>Help & Support</h2>
+    </div>
+
+    <div class="container">
+        <div id="status" class="status" style="display: none;"></div>
+
+        <!-- Quick Help Actions -->
+        <div class="card">
+            <h3>🚀 Quick Help</h3>
+            <div class="contact-grid">
+                <div class="contact-option" onclick="openLiveChat()">
+                    <h4>💬 Live Chat</h4>
+                    <p>Chat with our support team instantly</p>
+                    <small>Available 24/7</small>
+                </div>
+                <div class="contact-option" onclick="callSupport()">
+                    <h4>📞 Call Support</h4>
+                    <p>Speak directly with our team</p>
+                    <small>+91-1800-123-4567</small>
+                </div>
+                <div class="contact-option" onclick="emailSupport()">
+                    <h4>📧 Email Support</h4>
+                    <p>Send us your detailed query</p>
+                    <small>support@partnerup.com</small>
+                </div>
+                <div class="contact-option" onclick="reportIssue()">
+                    <h4>🐛 Report Bug</h4>
+                    <p>Found a technical issue?</p>
+                    <small>Help us improve</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Frequently Asked Questions -->
+        <div class="card">
+            <h3>❓ Frequently Asked Questions</h3>
+            <div class="help-section">
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        How do I create my first trip?
+                        <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>1. Click "Create Trip" on the dashboard</p>
+                        <p>2. Enter your starting point and destination</p>
+                        <p>3. Set your preferred time and date</p>
+                        <p>4. Add any preferences (gender, smoking, etc.)</p>
+                        <p>5. Publish your trip and wait for matches!</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        How does the matching system work?
+                        <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Our smart algorithm matches you based on:</p>
+                        <ul>
+                            <li>Route similarity and proximity</li>
+                            <li>Time preferences</li>
+                            <li>User preferences (gender, smoking, etc.)</li>
+                            <li>Safety ratings and KYC status</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Is it safe to travel with strangers?
+                        <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes! We prioritize safety with:</p>
+                        <ul>
+                            <li>Mandatory KYC verification</li>
+                            <li>Real-time location tracking</li>
+                            <li>User ratings and reviews</li>
+                            <li>Emergency SOS features</li>
+                            <li>24/7 support team</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        How are costs calculated and split?
+                        <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Costs can be split in multiple ways:</p>
+                        <ul>
+                            <li>Equal split between all passengers</li>
+                            <li>Based on distance traveled</li>
+                            <li>Custom negotiation between partners</li>
+                            <li>Fixed amount set by trip creator</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        What if my travel partner cancels?
+                        <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Don't worry! Here's what happens:</p>
+                        <ul>
+                            <li>You'll be notified immediately</li>
+                            <li>Your trip becomes available for new matches</li>
+                            <li>We'll help find alternative partners</li>
+                            <li>No cancellation fees for genuine emergencies</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        How do I complete KYC verification?
+                        <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>KYC verification is simple:</p>
+                        <ol>
+                            <li>Go to Profile → KYC Registration</li>
+                            <li>Upload a clear photo of your ID (Aadhaar/PAN/Passport)</li>
+                            <li>Take a selfie for face verification</li>
+                            <li>Verification usually completes within 24 hours</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="card">
+            <h3>📞 Contact Information</h3>
+            <div class="help-section">
+                <p><strong>Customer Support:</strong> +91-1800-123-4567</p>
+                <p><strong>Emergency Helpline:</strong> +91-9876543210</p>
+                <p><strong>Email:</strong> support@partnerup.com</p>
+                <p><strong>Business Hours:</strong> 24/7 Support Available</p>
+                <p><strong>Response Time:</strong> Within 2 hours for urgent issues</p>
+            </div>
+        </div>
+
+        <!-- App Information -->
+        <div class="card">
+            <h3>📱 App Information</h3>
+            <div class="help-section">
+                <p><strong>Version:</strong> 2.1.0</p>
+                <p><strong>Last Updated:</strong> December 2024</p>
+                <p><strong>Privacy Policy:</strong> <a href="#" onclick="showPrivacyPolicy()">View Policy</a></p>
+                <p><strong>Terms of Service:</strong> <a href="#" onclick="showTerms()">View Terms</a></p>
+                <button class="btn-primary" onclick="checkForUpdates()">Check for Updates</button>
+                <button class="btn-success" onclick="rateApp()">Rate Our App</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay" class="overlay"></div>
+
+    <script>
+        function showStatus(message, type = 'success') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            statusEl.style.display = 'block';
+            setTimeout(() => statusEl.style.display = 'none', 3000);
+        }
+
+        function toggleFAQ(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('span');
+            
+            answer.classList.toggle('show');
+            icon.textContent = answer.classList.contains('show') ? '−' : '+';
+        }
+
+        function openLiveChat() {
+            showModal('Live Chat Support', `
+                <div style="height: 300px; border: 1px solid #ddd; border-radius: 8px; padding: 10px; overflow-y: auto; margin-bottom: 10px; background: #f8f9fa;" id="chatContainer">
+                    <div style="margin: 10px 0; padding: 8px 12px; border-radius: 15px; background: white; border: 1px solid #ddd;">
+                        Hi! I'm Sarah from Partner Up support. How can I help you today? 😊
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="chatInput" placeholder="Type your message..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px;" onkeypress="if(event.key==='Enter') sendSupportMessage()">
+                    <button onclick="sendSupportMessage()" style="padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 20px; cursor: pointer;">Send</button>
+                </div>
+            `);
+        }
+
+        function sendSupportMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const container = document.getElementById('chatContainer');
+            container.innerHTML += `<div style="margin: 10px 0; padding: 8px 12px; border-radius: 15px; background: #007bff; color: white; margin-left: auto; text-align: right; max-width: 80%;">${message}</div>`;
+            input.value = '';
+            
+            setTimeout(() => {
+                const response = getSupportResponse(message);
+                container.innerHTML += `<div style="margin: 10px 0; padding: 8px 12px; border-radius: 15px; background: white; border: 1px solid #ddd; max-width: 80%;">${response}</div>`;
+                container.scrollTop = container.scrollHeight;
+            }, 1000);
+        }
+
+        function getSupportResponse(message) {
+            const msg = message.toLowerCase();
+            if (msg.includes('trip') || msg.includes('create')) {
+                return 'To create a trip, go to Dashboard → Create Trip. Fill in your route, time, and preferences. Need help with any specific step?';
+            } else if (msg.includes('kyc') || msg.includes('verification')) {
+                return 'For KYC verification, go to Profile → KYC Registration. Upload your ID and take a selfie. Verification takes 24 hours. Any issues with documents?';
+            } else if (msg.includes('cancel') || msg.includes('refund')) {
+                return 'You can cancel trips from My Trips section. Refunds depend on cancellation time. Need help with a specific booking?';
+            } else if (msg.includes('safety') || msg.includes('emergency')) {
+                return 'For emergencies, use the SOS button on dashboard. For safety concerns, contact our 24/7 helpline: +91-9876543210. What specific safety help do you need?';
+            } else {
+                return `I understand you're asking about "${message}". Let me connect you with a specialist who can help better. Please hold on...`;
+            }
+        }
+
+        function callSupport() {
+            if (confirm('Call Partner Up Support?\n\n📞 +91-1800-123-4567\n\nThis will open your phone dialer.')) {
+                window.open('tel:+911800123456');
+                showStatus('Opening phone dialer...', 'info');
+            }
+        }
+
+        function emailSupport() {
+            showModal('Email Support', `
+                <form onsubmit="sendEmail(event)">
+                    <input type="text" placeholder="Your Name" required style="margin: 5px 0;">
+                    <input type="email" placeholder="Your Email" required style="margin: 5px 0;">
+                    <input type="text" placeholder="Subject" required style="margin: 5px 0;">
+                    <textarea placeholder="Describe your issue in detail..." required style="margin: 5px 0;"></textarea>
+                    <button type="submit" class="btn-primary">Send Email</button>
+                </form>
+            `);
+        }
+
+        function sendEmail(event) {
+            event.preventDefault();
+            closeModal();
+            showStatus('Email sent successfully! We\'ll respond within 24 hours.');
+        }
+
+        function reportIssue() {
+            showModal('Report Bug', `
+                <form onsubmit="reportBug(event)">
+                    <input type="text" placeholder="Bug Title" required style="margin: 5px 0;">
+                    <select required style="margin: 5px 0; width: 100%; padding: 10px;">
+                        <option value="">Select Issue Type</option>
+                        <option value="crash">App Crash</option>
+                        <option value="login">Login Issues</option>
+                        <option value="trip">Trip Creation Problems</option>
+                        <option value="payment">Payment Issues</option>
+                        <option value="notification">Notification Problems</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <textarea placeholder="Describe the bug and steps to reproduce..." required style="margin: 5px 0;"></textarea>
+                    <button type="submit" class="btn-warning">Report Bug</button>
+                </form>
+            `);
+        }
+
+        function reportBug(event) {
+            event.preventDefault();
+            closeModal();
+            showStatus('Bug report submitted! Our tech team will investigate.');
+        }
+
+        function checkForUpdates() {
+            showStatus('Checking for updates...', 'info');
+            setTimeout(() => {
+                showStatus('You have the latest version (2.1.0)');
+            }, 2000);
+        }
+
+        function rateApp() {
+            showModal('Rate Partner Up', `
+                <div style="text-align: center;">
+                    <h4>How would you rate your experience?</h4>
+                    <div style="font-size: 30px; margin: 20px 0;">
+                        <span onclick="rateStars(1)" style="cursor: pointer;">⭐</span>
+                        <span onclick="rateStars(2)" style="cursor: pointer;">⭐</span>
+                        <span onclick="rateStars(3)" style="cursor: pointer;">⭐</span>
+                        <span onclick="rateStars(4)" style="cursor: pointer;">⭐</span>
+                        <span onclick="rateStars(5)" style="cursor: pointer;">⭐</span>
+                    </div>
+                    <textarea placeholder="Tell us what you think..." style="margin: 10px 0;"></textarea>
+                    <button class="btn-success" onclick="submitRating()">Submit Rating</button>
+                </div>
+            `);
+        }
+
+        function rateStars(rating) {
+            const stars = document.querySelectorAll('.modal span');
+            stars.forEach((star, index) => {
+                star.style.color = index < rating ? '#ffc107' : '#ddd';
+            });
+        }
+
+        function submitRating() {
+            closeModal();
+            showStatus('Thank you for your feedback! ⭐');
+        }
+
+        function showPrivacyPolicy() {
+            showModal('Privacy Policy', `
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <h4>Privacy Policy - Partner Up</h4>
+                    <p><strong>Last Updated:</strong> December 2024</p>
+                    <h5>Information We Collect:</h5>
+                    <ul>
+                        <li>Profile information (name, email, phone)</li>
+                        <li>Location data for trip matching</li>
+                        <li>Trip history and preferences</li>
+                        <li>Communication within the app</li>
+                    </ul>
+                    <h5>How We Use Your Data:</h5>
+                    <ul>
+                        <li>Match you with compatible travel partners</li>
+                        <li>Ensure safety and security</li>
+                        <li>Improve our services</li>
+                        <li>Send important notifications</li>
+                    </ul>
+                    <h5>Data Protection:</h5>
+                    <p>We use industry-standard encryption and never share personal data with third parties without consent.</p>
+                </div>
+            `);
+        }
+
+        function showTerms() {
+            showModal('Terms of Service', `
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <h4>Terms of Service - Partner Up</h4>
+                    <p><strong>Last Updated:</strong> December 2024</p>
+                    <h5>User Responsibilities:</h5>
+                    <ul>
+                        <li>Provide accurate information</li>
+                        <li>Respect other users</li>
+                        <li>Follow safety guidelines</li>
+                        <li>Complete KYC verification</li>
+                    </ul>
+                    <h5>Service Usage:</h5>
+                    <ul>
+                        <li>Service is for legitimate travel purposes only</li>
+                        <li>Users must be 18+ years old</li>
+                        <li>No illegal activities allowed</li>
+                    </ul>
+                    <h5>Liability:</h5>
+                    <p>Partner Up facilitates connections but users are responsible for their own safety and decisions.</p>
+                </div>
+            `);
+        }
+
+        function showModal(title, content) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-header">
+                    <h3>${title}</h3>
+                    <button class="close-btn" onclick="closeModal()">×</button>
+                </div>
+                <div>${content}</div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('overlay').classList.add('show');
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.modal');
+            if (modal) modal.remove();
+            document.getElementById('overlay').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

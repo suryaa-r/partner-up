@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: partner-up-backend
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 8080
+      - key: MONGODB_URI
+        value: mongodb+srv://partnerup:partnerup123@cluster0.mongodb.net/partner-up?retryWrites=true&w=majority
+      - key: JWT_SECRET
+        value: partner-up-secret-key-2024-secure
+      - key: FRONTEND_URL
+        value: https://partner-up-app.vercel.app

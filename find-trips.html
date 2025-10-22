@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Trips - Partner Up</title>
+    <link rel="stylesheet" href="responsive-styles.css">
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; }
+        .back-btn { background: none; border: none; color: white; font-size: 18px; cursor: pointer; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .trip-card { background: white; padding: 20px; margin: 15px 0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 4px solid #28a745; }
+        .trip-card:hover { box-shadow: 0 6px 16px rgba(0,0,0,0.15); transform: translateY(-2px); transition: all 0.3s ease; }
+        .profile-section { display: flex; gap: 15px; margin-bottom: 15px; }
+        .profile-pic { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #28a745; }
+        .profile-info { flex: 1; }
+        .partner-name { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 5px; }
+        .partner-bio { color: #666; font-size: 14px; line-height: 1.4; margin-bottom: 8px; }
+        .interests { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+        .interest-tag { background: #e9ecef; color: #495057; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+        .trip-route { font-size: 18px; font-weight: bold; color: #333; }
+        .trip-details { color: #666; margin: 10px 0; }
+        .trip-status { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; }
+        .status-open { background: #d1ecf1; color: #0c5460; }
+        .status-matched { background: #fff3cd; color: #856404; }
+        .trip-actions { display: flex; gap: 10px; margin-top: 15px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn-view { background: #007bff; color: white; }
+        .btn-join { background: #28a745; color: white; }
+        .search-form { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .search-row { display: flex; gap: 15px; align-items: end; }
+        .search-field { flex: 1; }
+        .search-field label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        .search-field input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; }
+        .btn-search { background: #007bff; color: white; padding: 10px 20px; height: 42px; }
+        .btn-clear { background: #6c757d; color: white; padding: 10px 20px; height: 42px; }
+        .suggestions { position: absolute; background: white; border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; max-height: 200px; overflow-y: auto; z-index: 1000; width: 100%; }
+        .suggestion-item { padding: 10px; cursor: pointer; border-bottom: 1px solid #f0f0f0; }
+        .suggestion-item:hover { background: #f8f9fa; }
+        .search-field { position: relative; }
+        h1, h2, h3, h4, h5, h6 { text-align: center; }
+        button { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <h2>🔍 Find Available Trips</h2>
+    </div>
+
+    <div class="container">
+        <div class="search-form">
+            <div class="search-row">
+                <div class="search-field">
+                    <label for="fromLocation">From</label>
+                    <input type="text" id="fromLocation" placeholder="Enter pickup location" oninput="showSuggestions(this, 'from')" onblur="hideSuggestions('from')">
+                    <div id="fromSuggestions" class="suggestions" style="display: none;"></div>
+                </div>
+                <div class="search-field">
+                    <label for="toLocation">To</label>
+                    <input type="text" id="toLocation" placeholder="Enter destination" oninput="showSuggestions(this, 'to')" onblur="hideSuggestions('to')">
+                    <div id="toSuggestions" class="suggestions" style="display: none;"></div>
+                </div>
+                <button class="btn btn-search" onclick="searchTrips()">🔍 Search</button>
+                <button class="btn btn-clear" onclick="clearSearch()">Clear</button>
+            </div>
+        </div>
+        <!-- Sort Controls -->
+        <div style="background: white; padding: 15px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h4>📋 Available Trips</h4>
+                <div id="sortControls" style="display: flex; align-items: center;"></div>
+            </div>
+        </div>
+
+        <div id="tripsList"></div>
+        
+        <!-- Pagination Controls -->
+        <div id="paginationControls" style="text-align: center; margin: 20px 0;"></div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="network-utils.js"></script>
+    <script src="pagination-utils.js"></script>
+    <script>
+        const API_URL = CONFIG.API_URL || 'http://localhost:5000';
+        const token = localStorage.getItem('token');
+        const network = new NetworkUtils(API_URL);
+        const api = new PaginatedAPI(API_URL, token);
+        
+        let currentPage = 1;
+        let currentSort = { field: 'createdAt', order: 'desc' };
+        const limit = 6;
+        let searchFilters = {};
+        
+        const locations = [
+            'Koramangala', 'Electronic City', 'Whitefield', 'MG Road', 'Indiranagar', 'Airport',
+            'Banashankari', 'Jayanagar', 'BTM Layout', 'HSR Layout', 'Marathahalli', 'Silk Board',
+            'Hebbal', 'Yeshwanthpur', 'Rajajinagar', 'Malleshwaram', 'Basavanagudi', 'Ulsoor',
+            'Commercial Street', 'Brigade Road', 'Cunningham Road', 'Richmond Road', 'Residency Road'
+        ];
+
+        const mockTrips = [
+            { 
+                id: 1, userId: 'alex',
+                from: 'Koramangala', 
+                to: 'Electronic City', 
+                time: '9:00 AM', 
+                date: 'Today', 
+                status: 'open', 
+                partner: 'Alex Smith',
+                rating: '4.6⭐',
+                transport: 'Car',
+                preferences: ['No Smoking', 'Music OK'],
+                meetup: 'Cafe Coffee Day - Forum Mall',
+                profilePic: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+                bio: 'Tech enthusiast who loves exploring the city! Always punctual and enjoys good conversations during travel.',
+                interests: ['🎵 Music', '💻 Tech', '📚 Reading']
+            },
+            { 
+                id: 2, userId: 'priya',
+                from: 'Whitefield', 
+                to: 'MG Road', 
+                time: '6:30 PM', 
+                date: 'Today', 
+                status: 'open', 
+                partner: 'Priya Sharma',
+                rating: '4.8⭐',
+                transport: 'Taxi',
+                preferences: ['Quiet Journey', 'No Calls'],
+                meetup: 'Metro Station - Whitefield',
+                profilePic: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
+                bio: 'Peaceful traveler who prefers quiet journeys. Love photography and discovering new places in the city.',
+                interests: ['📸 Photography', '🌱 Nature', '🎨 Art']
+            },
+            { 
+                id: 3, userId: 'raj',
+                from: 'Indiranagar', 
+                to: 'Airport', 
+                time: '5:00 AM', 
+                date: 'Tomorrow', 
+                status: 'open', 
+                partner: 'Raj Patel',
+                rating: '4.4⭐',
+                transport: 'Bus',
+                preferences: ['Music OK', 'Route Expert'],
+                meetup: 'Bus Stop - Indiranagar',
+                profilePic: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+                bio: 'Frequent traveler and route expert! Love helping fellow travelers and sharing travel tips.',
+                interests: ['✈️ Travel', '⚽ Sports', '🍕 Foodie']
+            }
+        ];
+
+        function goBack() {
+            window.location.href = 'dashboard.html';
+        }
+
+        function viewProfile(userId, event) {
+            event.stopPropagation();
+            window.location.href = `user-profile.html?user=${userId}`;
+        }
+
+        function joinTrip(tripId, event) {
+            if (event) event.stopPropagation();
+            const trip = mockTrips.find(t => t.id === tripId);
+            
+            const details = `Join trip from ${trip.from} to ${trip.to}?\n\n👥 Partner: ${trip.partner} ${trip.rating}\n🕰️ Time: ${trip.time} ${trip.date}\n🚗 Transport: ${trip.transport}\n🎯 Meetup: ${trip.meetup}\n⚙️ Preferences: ${trip.preferences.join(', ')}\n💭 About: ${trip.bio}`;
+            
+            if (confirm(details)) {
+                alert('🎉 Successfully joined the trip!\n\nYour travel partner has been notified. Check messages for coordination details.');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 2000);
+            }
+        }
+
+        function searchTrips() {
+            const fromLocation = document.getElementById('fromLocation').value;
+            const toLocation = document.getElementById('toLocation').value;
+            
+            searchFilters = {};
+            if (fromLocation) searchFilters.from = fromLocation;
+            if (toLocation) searchFilters.to = toLocation;
+            
+            currentPage = 1;
+            loadTrips();
+        }
+
+        function clearSearch() {
+            document.getElementById('fromLocation').value = '';
+            document.getElementById('toLocation').value = '';
+            searchFilters = {};
+            currentPage = 1;
+            loadTrips();
+        }
+
+        function displayTrips(trips) {
+            const tripsList = document.getElementById('tripsList');
+            if (trips.length === 0) {
+                tripsList.innerHTML = '<div style="text-align: center; padding: 40px; color: #666;">No trips found matching your search criteria.</div>';
+                return;
+            }
+            
+            tripsList.innerHTML = trips.map(trip => `
+                <div class="trip-card">
+                    <div class="profile-section">
+                        <img src="${trip.profilePic}" alt="${trip.partner}" class="profile-pic">
+                        <div class="profile-info">
+                            <div class="partner-name">${trip.partner} ${trip.rating}</div>
+                            <div class="partner-bio">${trip.bio}</div>
+                            <div class="interests">
+                                ${trip.interests.map(interest => `<span class="interest-tag">${interest}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="trip-route">${trip.from} → ${trip.to}</div>
+                    <div class="trip-details">
+                        🕰️ ${trip.time} ${trip.date} | 🚗 ${trip.transport}<br>
+                        🎯 ${trip.meetup}<br>
+                        ⚙️ ${trip.preferences.join(', ')}
+                    </div>
+                    <span class="trip-status status-${trip.status}">${trip.status.toUpperCase()}</span>
+                    <div class="trip-actions">
+                        <button class="btn btn-view" onclick="viewProfile('${trip.userId}', event)">👤 View Profile</button>
+                        <button class="btn btn-join" onclick="joinTrip(${trip.id}, event)">✓ Join Trip</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showSuggestions(input, type) {
+            const value = input.value.toLowerCase();
+            const suggestionsDiv = document.getElementById(type + 'Suggestions');
+            
+            if (value.length < 2) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+            
+            const matches = locations.filter(location => 
+                location.toLowerCase().includes(value)
+            ).slice(0, 5);
+            
+            if (matches.length > 0) {
+                suggestionsDiv.innerHTML = matches.map(location => 
+                    `<div class="suggestion-item" onmousedown="selectSuggestion('${location}', '${type}')">${location}</div>`
+                ).join('');
+                suggestionsDiv.style.display = 'block';
+            } else {
+                suggestionsDiv.style.display = 'none';
+            }
+        }
+        
+        function selectSuggestion(location, type) {
+            document.getElementById(type + 'Location').value = location;
+            document.getElementById(type + 'Suggestions').style.display = 'none';
+        }
+        
+        function hideSuggestions(type) {
+            setTimeout(() => {
+                document.getElementById(type + 'Suggestions').style.display = 'none';
+            }, 200);
+        }
+
+        async function loadTrips() {
+            try {
+                let result;
+                
+                if (Object.keys(searchFilters).length > 0) {
+                    // Use search endpoint with filters
+                    const queryString = PaginationUtils.buildQueryString({
+                        ...searchFilters,
+                        limit,
+                        offset: (currentPage - 1) * limit,
+                        sortBy: currentSort.field,
+                        sortOrder: currentSort.order
+                    });
+                    
+                    const response = await network.universalFetch(`/api/trips/search?${queryString}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        result = { data: data.data || data, pagination: { total: data.length, pages: 1 } };
+                    } else {
+                        throw new Error('Search failed');
+                    }
+                } else {
+                    // Use paginated available trips endpoint
+                    result = await api.fetchPaginated('/api/trips/available', currentPage, limit, currentSort.field, currentSort.order);
+                }
+                
+                displayTrips(result.data || []);
+                updatePaginationControls(result.pagination);
+                
+            } catch (error) {
+                console.error('Error loading trips:', error);
+                displayMockTrips();
+            }
+        }
+        
+        function updatePaginationControls(pagination) {
+            if (pagination && pagination.pages > 1) {
+                PaginationUtils.createPaginationControls('paginationControls', currentPage, pagination.pages, (page) => {
+                    currentPage = page;
+                    loadTrips();
+                });
+            } else {
+                document.getElementById('paginationControls').innerHTML = '';
+            }
+            
+            PaginationUtils.createSortControls('sortControls', currentSort, (field, order) => {
+                currentSort = { field, order };
+                currentPage = 1;
+                loadTrips();
+            });
+        }
+        
+        function displayMockTrips() {
+            displayTrips(mockTrips);
+            document.getElementById('paginationControls').innerHTML = '';
+        }
+
+        window.onload = function() {
+            if (!token) {
+                window.location.href = 'test-frontend.html';
+                return;
+            }
+            
+            // Initialize sort controls
+            PaginationUtils.createSortControls('sortControls', currentSort, (field, order) => {
+                currentSort = { field, order };
+                currentPage = 1;
+                loadTrips();
+            });
+            
+            loadTrips();
+        };
+    </script>
+</body>
+</html>

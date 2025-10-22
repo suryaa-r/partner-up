@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip History - Partner Up</title>
+    <link rel="stylesheet" href="responsive-styles.css">
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header h2 { flex: 1; text-align: center; margin: 0; }
+        .back-btn { background: none; border: none; color: white; font-size: 16px; cursor: pointer; padding: 5px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat-card { text-align: center; padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #28a745; }
+        .stat-number { font-size: 24px; font-weight: bold; color: #28a745; }
+        .stat-label { font-size: 14px; color: #666; margin-top: 5px; }
+        .trip-card { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #007bff; }
+        .trip-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .trip-route { font-weight: bold; font-size: 16px; }
+        .trip-date { color: #666; font-size: 14px; }
+        .partner-info { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+        .partner-pic { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .partner-details { flex: 1; }
+        .partner-name { font-weight: 500; }
+        .partner-rating { color: #666; font-size: 12px; }
+        .trip-status { padding: 4px 8px; border-radius: 12px; font-size: 12px; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .btn-rate { background: #ffc107; color: #212529; }
+        .btn-view { background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">←</button>
+        <h2>Trip History</h2>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3>📊 Your Travel Stats</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTrips">12</div>
+                    <div class="stat-label">Total Trips</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalPartners">8</div>
+                    <div class="stat-label">Travel Partners</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalDistance">245</div>
+                    <div class="stat-label">KM Traveled</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="moneySaved">₹1,850</div>
+                    <div class="stat-label">Money Saved</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🚗 Recent Completed Trips</h3>
+            <div id="tripsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const completedTrips = [
+            {
+                id: 1,
+                route: 'Koramangala → Electronic City',
+                date: '2024-12-15',
+                time: '9:00 AM',
+                partner: {
+                    name: 'Alex Smith',
+                    rating: '4.6⭐',
+                    pic: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face',
+                    userId: 'alex'
+                },
+                status: 'completed',
+                cost: '₹150',
+                distance: '25 km',
+                rated: false
+            },
+            {
+                id: 2,
+                route: 'Whitefield → MG Road',
+                date: '2024-12-12',
+                time: '6:30 PM',
+                partner: {
+                    name: 'Priya Sharma',
+                    rating: '4.8⭐',
+                    pic: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=80&h=80&fit=crop&crop=face',
+                    userId: 'priya'
+                },
+                status: 'completed',
+                cost: '₹200',
+                distance: '18 km',
+                rated: true
+            },
+            {
+                id: 3,
+                route: 'Indiranagar → Airport',
+                date: '2024-12-10',
+                time: '5:00 AM',
+                partner: {
+                    name: 'Raj Patel',
+                    rating: '4.4⭐',
+                    pic: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face',
+                    userId: 'raj'
+                },
+                status: 'completed',
+                cost: '₹300',
+                distance: '35 km',
+                rated: true
+            },
+            {
+                id: 4,
+                route: 'BTM Layout → Koramangala',
+                date: '2024-12-08',
+                time: '8:15 AM',
+                partner: {
+                    name: 'Sarah Wilson',
+                    rating: '4.9⭐',
+                    pic: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face',
+                    userId: 'sarah'
+                },
+                status: 'completed',
+                cost: '₹80',
+                distance: '8 km',
+                rated: true
+            },
+            {
+                id: 5,
+                route: 'Marathahalli → Silk Board',
+                date: '2024-12-05',
+                time: '7:45 PM',
+                partner: {
+                    name: 'Mike Johnson',
+                    rating: '4.5⭐',
+                    pic: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=80&h=80&fit=crop&crop=face',
+                    userId: 'mike'
+                },
+                status: 'cancelled',
+                cost: '₹0',
+                distance: '0 km',
+                rated: false
+            }
+        ];
+
+        function loadTripHistory() {
+            const tripsList = document.getElementById('tripsList');
+            
+            tripsList.innerHTML = completedTrips.map(trip => `
+                <div class="trip-card">
+                    <div class="trip-header">
+                        <div class="trip-route">${trip.route}</div>
+                        <div class="trip-date">${formatDate(trip.date)} • ${trip.time}</div>
+                    </div>
+                    
+                    <div class="partner-info">
+                        <img src="${trip.partner.pic}" alt="${trip.partner.name}" class="partner-pic">
+                        <div class="partner-details">
+                            <div class="partner-name">${trip.partner.name}</div>
+                            <div class="partner-rating">${trip.partner.rating} • ${trip.distance} • ${trip.cost}</div>
+                        </div>
+                        <span class="trip-status status-${trip.status}">${trip.status.toUpperCase()}</span>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button class="btn btn-view" onclick="viewPartnerProfile('${trip.partner.userId}')">👤 View Profile</button>
+                        ${trip.status === 'completed' && !trip.rated ? 
+                            `<button class="btn btn-rate" onclick="rateTrip('${trip.partner.name}', '${trip.route}')">⭐ Rate Partner</button>` : 
+                            ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const today = new Date();
+            const diffTime = today - date;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 0) return 'Today';
+            if (diffDays === 1) return 'Yesterday';
+            if (diffDays < 7) return `${diffDays} days ago`;
+            
+            return date.toLocaleDateString();
+        }
+
+        function viewPartnerProfile(userId) {
+            window.location.href = `user-profile.html?user=${userId}`;
+        }
+
+        function rateTrip(partnerName, route) {
+            window.location.href = `rate-trip.html?partner=${encodeURIComponent(partnerName)}&route=${encodeURIComponent(route)}`;
+        }
+
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'test-frontend.html';
+                return;
+            }
+            loadTripHistory();
+        };
+    </script>
+</body>
+</html>

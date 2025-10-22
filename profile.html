@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Partner Up</title>
+    <link rel="stylesheet" href="responsive-styles.css">
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; }
+        .back-btn { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .profile-header { text-align: center; padding: 20px; }
+        .avatar { width: 100px; height: 100px; border-radius: 50%; background: #28a745; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 36px; margin: 0 auto 15px; }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; width: 100%; box-sizing: border-box; }
+        button { padding: 10px 15px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; background: #007bff; color: white; }
+        button:hover { background: #0056b3; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat-card { text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px; }
+        .kyc-status { padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; }
+        .kyc-verified { background: #d4edda; color: #155724; }
+        .kyc-pending { background: #fff3cd; color: #856404; }
+        .photo-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; }
+        .photo-slot { aspect-ratio: 1; border: 2px dashed #ddd; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; }
+        .photo-slot:hover { border-color: #007bff; }
+        .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-slot.empty { background: #f8f9fa; color: #666; }
+        .photo-slot .remove-btn { position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.8); color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; }
+        .interests-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+        .interest-tag { padding: 8px 12px; background: #e9ecef; border-radius: 20px; text-align: center; cursor: pointer; border: 2px solid transparent; }
+        .interest-tag.selected { background: #007bff; color: white; border-color: #0056b3; }
+        h1, h2, h3, h4, h5, h6 { text-align: center; }
+        button { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">←</button>
+        <h2 style="margin: 0;">My Profile</h2>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="profile-header">
+                <div class="avatar" id="profileAvatar">J</div>
+                <h3 id="userName">John Doe</h3>
+                <span class="kyc-status kyc-verified" id="kycStatus">✅ KYC Verified</span>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <h4>⭐ Rating</h4>
+                    <p id="userRating">4.8/5.0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>🚗 Trips</h4>
+                    <p id="tripCount">12 Completed</p>
+                </div>
+                <div class="stat-card">
+                    <h4>🛡️ Trust Score</h4>
+                    <p id="trustScore">85%</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📸 Photos & About Me</h3>
+            <div class="form-group">
+                <label>Profile Photos (Add up to 6 photos)</label>
+                <div class="photo-gallery">
+                    <div class="photo-slot empty" onclick="addPhoto(0)">
+                        <span>📷 Add Photo</span>
+                    </div>
+                    <div class="photo-slot empty" onclick="addPhoto(1)">
+                        <span>📷 Add Photo</span>
+                    </div>
+                    <div class="photo-slot empty" onclick="addPhoto(2)">
+                        <span>📷 Add Photo</span>
+                    </div>
+                    <div class="photo-slot empty" onclick="addPhoto(3)">
+                        <span>📷 Add Photo</span>
+                    </div>
+                    <div class="photo-slot empty" onclick="addPhoto(4)">
+                        <span>📷 Add Photo</span>
+                    </div>
+                    <div class="photo-slot empty" onclick="addPhoto(5)">
+                        <span>📷 Add Photo</span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>About Me</label>
+                <textarea id="aboutMe" rows="4" placeholder="Tell potential travel partners about yourself, your interests, and what makes you a great travel companion...">Love exploring new places and meeting interesting people! I'm a friendly, punctual traveler who enjoys good conversations. Always up for sharing travel stories and discovering hidden gems in the city. 🌟</textarea>
+            </div>
+            <div class="form-group">
+                <label>Interests & Hobbies</label>
+                <div class="interests-grid" id="interestsGrid">
+                    <div class="interest-tag" onclick="toggleInterest(this)">🎵 Music</div>
+                    <div class="interest-tag selected" onclick="toggleInterest(this)">📚 Reading</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">🏃 Fitness</div>
+                    <div class="interest-tag selected" onclick="toggleInterest(this)">🍕 Foodie</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">📱 Tech</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">🎬 Movies</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">✈️ Travel</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">📸 Photography</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">🎨 Art</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">⚽ Sports</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📝 Personal Information</h3>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="fullName" value="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" value="john@test.com">
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="phone" value="+91-9876543210">
+            </div>
+
+        </div>
+
+        <div class="card">
+            <h3>🚗 Travel Preferences</h3>
+            <div class="form-group">
+                <label>Preferred Transport</label>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="transport-car" value="car" checked>
+                        <span>🚗 Car</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="transport-bus" value="bus" checked>
+                        <span>🚌 Bus</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="transport-bike" value="bike">
+                        <span>🏍️ Bike</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="transport-metro" value="metro">
+                        <span>🚇 Metro</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="transport-train" value="train">
+                        <span>🚆 Train</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="transport-auto" value="auto">
+                        <span>🛺 Auto</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="transport-taxi" value="taxi">
+                        <span>🚕 Taxi</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: bold; border-top: 1px solid #eee; padding-top: 10px; margin-top: 10px;">
+                        <input type="checkbox" id="transport-all" onchange="toggleAllTransport()">
+                        <span>✅ All of the above</span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>🚭 Smoking Preference</label>
+                <select id="smoking">
+                    <option value="no-smoking" selected>No Smoking</option>
+                    <option value="smoking-ok">Smoking OK</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>🎵 Music Preference</label>
+                <select id="music">
+                    <option value="music-ok" selected>Music OK</option>
+                    <option value="quiet">Prefer Quiet</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card">
+            <button onclick="saveProfile()" style="width: 100%; padding: 15px; font-size: 16px;">💾 Save Changes</button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        const API_URL = CONFIG.API_URL;
+        
+        function toggleAllTransport() {
+            const allCheckbox = document.getElementById('transport-all');
+            const transportCheckboxes = ['car', 'bus', 'bike', 'metro', 'train', 'auto', 'taxi'];
+            
+            transportCheckboxes.forEach(transport => {
+                document.getElementById(`transport-${transport}`).checked = allCheckbox.checked;
+            });
+        }
+
+        function updateAllTransportState() {
+            const transportCheckboxes = ['car', 'bus', 'bike', 'metro', 'train', 'auto', 'taxi'];
+            const allCheckbox = document.getElementById('transport-all');
+            
+            const checkedCount = transportCheckboxes.filter(transport => 
+                document.getElementById(`transport-${transport}`).checked
+            ).length;
+            
+            allCheckbox.checked = checkedCount === transportCheckboxes.length;
+        }
+
+        function saveProfile() {
+            const selectedTransports = [];
+            const transportCheckboxes = ['car', 'bus', 'bike', 'metro', 'train', 'auto', 'taxi'];
+            
+            transportCheckboxes.forEach(transport => {
+                if (document.getElementById(`transport-${transport}`).checked) {
+                    selectedTransports.push(transport);
+                }
+            });
+            
+            const selectedInterests = Array.from(document.querySelectorAll('.interest-tag.selected')).map(tag => tag.textContent.trim());
+            
+            console.log('Selected transports:', selectedTransports);
+            console.log('Selected interests:', selectedInterests);
+            alert('✅ Profile updated successfully!\n\nTransports: ' + selectedTransports.join(', ') + '\nInterests: ' + selectedInterests.join(', '));
+        }
+
+        function addPhoto(index) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const photoSlot = document.querySelectorAll('.photo-slot')[index];
+                        photoSlot.innerHTML = `
+                            <img src="${e.target.result}" alt="Profile photo">
+                            <button class="remove-btn" onclick="removePhoto(${index})" title="Remove photo">×</button>
+                        `;
+                        photoSlot.classList.remove('empty');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        function removePhoto(index) {
+            const photoSlot = document.querySelectorAll('.photo-slot')[index];
+            photoSlot.innerHTML = '<span>📷 Add Photo</span>';
+            photoSlot.classList.add('empty');
+        }
+
+        function toggleInterest(element) {
+            element.classList.toggle('selected');
+        }
+
+        // Add event listeners to individual transport checkboxes
+        document.addEventListener('DOMContentLoaded', function() {
+            const transportCheckboxes = ['car', 'bus', 'bike', 'metro', 'train', 'auto', 'taxi'];
+            
+            transportCheckboxes.forEach(transport => {
+                document.getElementById(`transport-${transport}`).addEventListener('change', updateAllTransportState);
+            });
+            
+            // Initial state check
+            updateAllTransportState();
+        });
+    </script>
+</body>
+</html>

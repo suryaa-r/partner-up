@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Up - Mobile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #FFF7F2; }
+        .app { max-width: 400px; margin: 0 auto; background: white; min-height: 100vh; }
+        .header { background: linear-gradient(135deg, #F43657, #FF6B8A); color: white; padding: 20px; text-align: center; }
+        .page { display: none; padding: 20px; }
+        .page.active { display: block; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 2px solid #E5E5E5; border-radius: 8px; font-size: 16px; }
+        .form-group input:focus { outline: none; border-color: #F43657; }
+        .btn { width: 100%; padding: 15px; background: #F43657; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+        .btn:hover { background: #E02A47; }
+        .btn-secondary { background: #7A7A7A; }
+        .trip-card { background: white; border: 2px solid #E5E5E5; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .profile-pic { width: 50px; height: 50px; border-radius: 50%; background: #F43657; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; margin-right: 15px; }
+        .trip-header { display: flex; align-items: center; margin-bottom: 10px; }
+        .interests { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+        .interest-tag { background: #FFF7F2; color: #F43657; padding: 4px 8px; border-radius: 12px; font-size: 12px; border: 1px solid #F43657; }
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 400px; background: white; border-top: 1px solid #E5E5E5; display: flex; justify-content: space-around; padding: 10px 0; }
+        .nav-item { text-align: center; cursor: pointer; padding: 5px; color: #7A7A7A; font-size: 12px; }
+        .nav-item.active { color: #F43657; }
+        .success { background: #4CAF50; color: white; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px; }
+        .camera-container { position: relative; width: 100%; max-width: 300px; margin: 20px auto; }
+        #camera { width: 100%; border-radius: 8px; }
+        .capture-btn { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 60px; height: 60px; border-radius: 50%; background: #F43657; border: 4px solid white; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <h1>🚗 Partner Up</h1>
+            <p>Smart • Safe • Social</p>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login" class="page active">
+            <h2 style="margin-bottom: 20px;">Welcome!</h2>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="loginPhone" placeholder="+91 98765 43210" value="+1234567890">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Password" value="password123">
+            </div>
+            <button class="btn" onclick="login()">Login</button>
+            <button class="btn btn-secondary" onclick="showPage('register')">Register</button>
+        </div>
+
+        <!-- Register Page -->
+        <div id="register" class="page">
+            <h2 style="margin-bottom: 20px;">Create Account</h2>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="regName" placeholder="Your name">
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="regPhone" placeholder="+91 98765 43210">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="regPassword" placeholder="Create password">
+            </div>
+            <button class="btn" onclick="register()">Register</button>
+            <button class="btn btn-secondary" onclick="showPage('login')">Back to Login</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="page">
+            <h2 style="margin-bottom: 20px;">Dashboard</h2>
+            <div class="trip-card">
+                <h3>Welcome to Partner Up!</h3>
+                <p style="margin: 10px 0; color: #7A7A7A;">Find travel companions and share your journey safely.</p>
+                <button class="btn" onclick="showPage('create-trip')">Create Trip</button>
+            </div>
+        </div>
+
+        <!-- Create Trip -->
+        <div id="create-trip" class="page">
+            <h2 style="margin-bottom: 20px;">Create Trip</h2>
+            <div class="form-group">
+                <label>From</label>
+                <input type="text" id="tripFrom" placeholder="Pickup location">
+            </div>
+            <div class="form-group">
+                <label>To</label>
+                <input type="text" id="tripTo" placeholder="Destination">
+            </div>
+            <div class="form-group">
+                <label>Date & Time</label>
+                <input type="datetime-local" id="tripDateTime">
+            </div>
+            <div class="form-group">
+                <label>Max Cost (₹)</label>
+                <input type="number" id="tripCost" placeholder="500">
+            </div>
+            <button class="btn" onclick="createTrip()">Create Trip</button>
+        </div>
+
+        <!-- Find Trips -->
+        <div id="find-trips" class="page">
+            <h2 style="margin-bottom: 20px;">Available Trips</h2>
+            <div id="tripsList"></div>
+        </div>
+
+        <!-- Profile -->
+        <div id="profile" class="page">
+            <h2 style="margin-bottom: 20px;">My Profile</h2>
+            <div class="form-group">
+                <label>Profile Photo</label>
+                <button class="btn btn-secondary" onclick="takePhoto()">Take Photo</button>
+            </div>
+            <div class="camera-container" id="cameraContainer" style="display: none;">
+                <video id="camera" autoplay></video>
+                <div class="capture-btn" onclick="capturePhoto()"></div>
+            </div>
+            <div class="form-group">
+                <label>Bio</label>
+                <textarea id="profileBio" rows="3" placeholder="Tell others about yourself..."></textarea>
+            </div>
+            <button class="btn" onclick="updateProfile()">Update Profile</button>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('dashboard')">
+                <div style="font-size: 20px;">🏠</div>
+                <div>Home</div>
+            </div>
+            <div class="nav-item" onclick="showPage('find-trips')">
+                <div style="font-size: 20px;">🔍</div>
+                <div>Find</div>
+            </div>
+            <div class="nav-item" onclick="showPage('create-trip')">
+                <div style="font-size: 20px;">➕</div>
+                <div>Create</div>
+            </div>
+            <div class="nav-item" onclick="showPage('profile')">
+                <div style="font-size: 20px;">👤</div>
+                <div>Profile</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        
+        const sampleTrips = [
+            { id: 1, user: "Alice", from: "Koramangala", to: "Airport", time: "2:00 PM", cost: "₹300", interests: ["Music", "Travel"] },
+            { id: 2, user: "Bob", from: "Whitefield", to: "MG Road", time: "6:30 PM", cost: "₹200", interests: ["Tech", "Coffee"] }
+        ];
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            if (pageId === 'find-trips') loadTrips();
+        }
+
+        function login() {
+            const phone = document.getElementById('loginPhone').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (phone && password) {
+                currentUser = { phone, name: "User" };
+                localStorage.setItem('partnerup_user', JSON.stringify(currentUser));
+                showPage('dashboard');
+                showSuccess("Login successful!");
+            } else {
+                alert("Please fill all fields");
+            }
+        }
+
+        function register() {
+            const name = document.getElementById('regName').value;
+            const phone = document.getElementById('regPhone').value;
+            const password = document.getElementById('regPassword').value;
+            
+            if (name && phone && password) {
+                currentUser = { name, phone };
+                localStorage.setItem('partnerup_user', JSON.stringify(currentUser));
+                showPage('dashboard');
+                showSuccess("Registration successful!");
+            } else {
+                alert("Please fill all fields");
+            }
+        }
+
+        function createTrip() {
+            const from = document.getElementById('tripFrom').value;
+            const to = document.getElementById('tripTo').value;
+            const datetime = document.getElementById('tripDateTime').value;
+            const cost = document.getElementById('tripCost').value;
+            
+            if (from && to && datetime && cost) {
+                showSuccess("Trip created successfully!");
+                showPage('dashboard');
+            } else {
+                alert("Please fill all fields");
+            }
+        }
+
+        function loadTrips() {
+            const tripsList = document.getElementById('tripsList');
+            tripsList.innerHTML = '';
+            
+            sampleTrips.forEach(trip => {
+                const tripCard = document.createElement('div');
+                tripCard.className = 'trip-card';
+                tripCard.innerHTML = `
+                    <div class="trip-header">
+                        <div class="profile-pic">${trip.user[0]}</div>
+                        <div>
+                            <h3>${trip.user}</h3>
+                            <div style="color: #7A7A7A;">${trip.from} → ${trip.to}</div>
+                        </div>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Time:</span><span>${trip.time}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Cost:</span><span>${trip.cost}</span>
+                        </div>
+                    </div>
+                    <div class="interests">
+                        ${trip.interests.map(i => `<span class="interest-tag">${i}</span>`).join('')}
+                    </div>
+                    <button class="btn" onclick="joinTrip(${trip.id})">Join Trip</button>
+                `;
+                tripsList.appendChild(tripCard);
+            });
+        }
+
+        function joinTrip(tripId) {
+            showSuccess("Trip joined successfully!");
+        }
+
+        function takePhoto() {
+            const container = document.getElementById('cameraContainer');
+            const video = document.getElementById('camera');
+            
+            container.style.display = 'block';
+            
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => video.srcObject = stream)
+                .catch(() => alert("Camera access denied"));
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('camera');
+            video.srcObject.getTracks().forEach(track => track.stop());
+            document.getElementById('cameraContainer').style.display = 'none';
+            showSuccess("Photo captured!");
+        }
+
+        function updateProfile() {
+            showSuccess("Profile updated!");
+        }
+
+        function showSuccess(message) {
+            const existing = document.querySelector('.success');
+            if (existing) existing.remove();
+            
+            const success = document.createElement('div');
+            success.className = 'success';
+            success.textContent = message;
+            
+            const activePage = document.querySelector('.page.active');
+            activePage.insertBefore(success, activePage.firstChild);
+            
+            setTimeout(() => success.remove(), 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUser = localStorage.getItem('partnerup_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showPage('dashboard');
+            }
+            
+            const now = new Date();
+            now.setHours(now.getHours() + 1);
+            document.getElementById('tripDateTime').value = now.toISOString().slice(0, 16);
+        });
+    </script>
+</body>
+</html>

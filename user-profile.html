@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - Partner Up</title>
+    <link rel="stylesheet" href="responsive-styles.css">
+    <link rel="stylesheet" href="themes.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        .header { background: #007bff; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .back-btn { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+        .favorite-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+        .favorite-btn.active { color: #ff6b6b; }
+        .container { max-width: 600px; margin: 20px auto; padding: 20px; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .profile-header { text-align: center; padding: 20px; }
+        .profile-pic { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid #28a745; margin: 0 auto 15px; display: block; }
+        .photo-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; }
+        .gallery-pic { width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .gallery-pic:hover { transform: scale(1.05); }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }
+        .stat-card { text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px; }
+        .interests-section { margin: 15px 0; }
+        .interest-tag { background: #007bff; color: white; padding: 6px 12px; border-radius: 15px; font-size: 12px; margin: 3px; display: inline-block; }
+        .info-row { display: flex; justify-content: space-between; margin: 10px 0; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .action-buttons { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 15px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; min-width: 120px; }
+        .btn-accept { background: #28a745; color: white; }
+        .btn-reject { background: #dc3545; color: white; }
+        .btn-rate { background: #ffc107; color: #212529; }
+        .trip-completed { background: #d4edda; color: #155724; padding: 10px; border-radius: 8px; margin: 10px 0; text-align: center; }
+        .preferences { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .preference-tag { background: #e9ecef; padding: 4px 8px; border-radius: 12px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="window.location.href='find-trips.html'">←</button>
+            <h2 style="margin: 0;" id="userTitle">User Profile</h2>
+        </div>
+        <button class="favorite-btn" id="favoriteBtn" onclick="toggleFavorite()">♡</button>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="profile-header">
+                <img id="userProfilePic" class="profile-pic" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face" alt="Profile">
+                <h3 id="userName">Alex Smith</h3>
+                <p style="color: #666; margin: 5px 0;" id="userAge">25 years old</p>
+            </div>
+            
+        </div>
+
+        <div class="card">
+            <h3>📸 Photos</h3>
+            <div class="photo-gallery" id="photoGallery">
+                <img class="gallery-pic" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" alt="Photo 1">
+                <img class="gallery-pic" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop" alt="Photo 2">
+                <img class="gallery-pic" src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=200&fit=crop" alt="Photo 3">
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <h4>⭐ Rating</h4>
+                    <p id="userRating">4.6/5.0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>🚗 Trips</h4>
+                    <p id="tripCount">8 Trips</p>
+                </div>
+                <div class="stat-card">
+                    <h4>🛡️ Trust</h4>
+                    <p id="trustScore">92%</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📍 Trip Details</h3>
+            <div class="info-row">
+                <span><strong>From:</strong></span>
+                <span id="tripFrom">Mumbai Central</span>
+            </div>
+            <div class="info-row">
+                <span><strong>To:</strong></span>
+                <span id="tripTo">Pune Station</span>
+            </div>
+            <div class="info-row">
+                <span><strong>Date:</strong></span>
+                <span id="tripDate">Dec 25, 2024</span>
+            </div>
+            <div class="info-row">
+                <span><strong>Time:</strong></span>
+                <span id="tripTime">9:00 AM</span>
+            </div>
+            <div class="info-row">
+                <span><strong>Transport:</strong></span>
+                <span id="transport">🚗 Car</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>👤 About Me</h3>
+            <p id="userBio">Friendly traveler who enjoys music and good conversations. Non-smoker, punctual, and safety-conscious.</p>
+            
+            <div class="interests-section">
+                <h4>🎯 Interests & Hobbies</h4>
+                <div id="userInterests">
+                    <span class="interest-tag">🎵 Music</span>
+                    <span class="interest-tag">💻 Tech</span>
+                    <span class="interest-tag">📚 Reading</span>
+                </div>
+            </div>
+            
+            <h4 style="margin-top: 20px;">⚙️ Travel Preferences</h4>
+            <div class="preferences" id="userPreferences">
+                <span class="preference-tag">🚭 No Smoking</span>
+                <span class="preference-tag">🎵 Music OK</span>
+                <span class="preference-tag">💬 Chatty</span>
+            </div>
+        </div>
+
+        <div style="height: 100px;"></div>
+    </div>
+
+    <div class="action-buttons" id="actionButtons">
+        <button class="btn btn-reject" onclick="rejectUser()">✖ Reject</button>
+        <button class="btn btn-accept" onclick="acceptUser()">✓ Accept</button>
+    </div>
+
+    <script>
+        const users = {
+            'alex': {
+                name: 'Alex Smith', age: 25, rating: '4.6/5.0', trips: '8 Trips', trust: '92%',
+                bio: 'Tech enthusiast who loves exploring the city! Always punctual and enjoys good conversations during travel. Looking forward to meeting fellow travelers and sharing amazing journeys together.',
+                interests: ['🎵 Music', '💻 Tech', '📚 Reading'],
+                preferences: ['🚭 No Smoking', '🎵 Music OK', '💬 Chatty'],
+                from: 'Koramangala', to: 'Electronic City', date: 'Today', time: '9:00 AM', transport: '🚗 Car',
+                profilePic: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+                photos: [
+                    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop',
+                    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop',
+                    'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=200&fit=crop'
+                ]
+            },
+            'priya': {
+                name: 'Priya Sharma', age: 28, rating: '4.8/5.0', trips: '15 Trips', trust: '96%',
+                bio: 'Peaceful traveler who prefers quiet journeys. Love photography and discovering new places in the city. Always respectful and punctual for shared travels.',
+                interests: ['📸 Photography', '🌱 Nature', '🎨 Art'],
+                preferences: ['🚭 No Smoking', '🤫 Quiet', '📱 No Calls'],
+                from: 'Whitefield', to: 'MG Road', date: 'Today', time: '6:30 PM', transport: '🚕 Taxi',
+                profilePic: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
+                photos: [
+                    'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=200&h=200&fit=crop',
+                    'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop',
+                    'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop'
+                ]
+            },
+            'raj': {
+                name: 'Raj Patel', age: 32, rating: '4.4/5.0', trips: '22 Trips', trust: '88%',
+                bio: 'Frequent traveler and route expert! Love helping fellow travelers and sharing travel tips. Enjoy sports discussions and good food recommendations.',
+                interests: ['✈️ Travel', '⚽ Sports', '🍕 Foodie'],
+                preferences: ['🚭 No Smoking', '🎵 Music OK', '🗺️ Route Expert'],
+                from: 'Indiranagar', to: 'Airport', date: 'Tomorrow', time: '5:00 AM', transport: '🚌 Bus',
+                profilePic: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+                photos: [
+                    'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop',
+                    'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop',
+                    'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop'
+                ]
+            }
+        };
+
+        function loadUserProfile() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('user') || 'alex';
+            const user = users[userId] || users['alex'];
+            
+            document.getElementById('userTitle').textContent = user.name;
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userAge').textContent = user.age + ' years old';
+            document.getElementById('userProfilePic').src = user.profilePic;
+            document.getElementById('userRating').textContent = user.rating;
+            document.getElementById('tripCount').textContent = user.trips;
+            document.getElementById('trustScore').textContent = user.trust;
+            document.getElementById('userBio').textContent = user.bio;
+            document.getElementById('tripFrom').textContent = user.from;
+            document.getElementById('tripTo').textContent = user.to;
+            document.getElementById('tripDate').textContent = user.date;
+            document.getElementById('tripTime').textContent = user.time;
+            document.getElementById('transport').textContent = user.transport;
+            
+            // Load photo gallery
+            const photoGallery = document.getElementById('photoGallery');
+            photoGallery.innerHTML = user.photos.map((photo, index) => 
+                `<img class="gallery-pic" src="${photo}" alt="Photo ${index + 1}" onclick="viewPhoto('${photo}')">`
+            ).join('');
+            
+            // Check if trip is completed (demo: show rate button for Alex)
+            if (userId === 'alex') {
+                const actionButtons = document.getElementById('actionButtons');
+                actionButtons.innerHTML = `
+                    <div class="trip-completed">✅ Trip Completed Successfully!</div>
+                    <button class="btn btn-rate" onclick="rateTrip('${user.name}', '${user.from} → ${user.to}')">⭐ Rate Partner</button>
+                `;
+                actionButtons.style.position = 'static';
+                actionButtons.style.transform = 'none';
+                actionButtons.style.left = 'auto';
+                actionButtons.style.bottom = 'auto';
+                actionButtons.style.flexDirection = 'column';
+                actionButtons.style.gap = '10px';
+            }
+            
+            // Load interests
+            const interestsContainer = document.getElementById('userInterests');
+            interestsContainer.innerHTML = user.interests.map(interest => 
+                `<span class="interest-tag">${interest}</span>`
+            ).join('');
+            
+            // Load preferences
+            const preferencesContainer = document.getElementById('userPreferences');
+            preferencesContainer.innerHTML = user.preferences.map(pref => 
+                `<span class="preference-tag">${pref}</span>`
+            ).join('');
+            
+            // Check if user is in favorites
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            const favoriteBtn = document.getElementById('favoriteBtn');
+            if (favorites.includes(userId)) {
+                favoriteBtn.classList.add('active');
+                favoriteBtn.textContent = '♥';
+            }
+        }
+
+        function toggleFavorite() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('user') || 'alex';
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            const favoriteBtn = document.getElementById('favoriteBtn');
+            
+            if (favorites.includes(userId)) {
+                const index = favorites.indexOf(userId);
+                favorites.splice(index, 1);
+                favoriteBtn.classList.remove('active');
+                favoriteBtn.textContent = '♡';
+            } else {
+                favorites.push(userId);
+                favoriteBtn.classList.add('active');
+                favoriteBtn.textContent = '♥';
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+        }
+
+        function acceptUser() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('user') || 'alex';
+            const user = users[userId] || users['alex'];
+            
+            alert(`✅ Trip request accepted!\n\nYou will travel with ${user.name} from ${user.from} to ${user.to} on ${user.date} at ${user.time}.`);
+            window.location.href = 'find-trips.html';
+        }
+
+        function rejectUser() {
+            alert('❌ Trip request rejected.');
+            window.location.href = 'find-trips.html';
+        }
+
+        function viewPhoto(photoUrl) {
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 1000;';
+            modal.innerHTML = `
+                <div style="position: relative; max-width: 90%; max-height: 90%;">
+                    <img src="${photoUrl}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
+                    <button onclick="this.parentElement.parentElement.remove()" style="position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.8); border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-size: 20px;">×</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function rateTrip(partnerName, route) {
+            window.location.href = `rate-trip.html?partner=${encodeURIComponent(partnerName)}&route=${encodeURIComponent(route)}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadUserProfile);
+    </script>
+</body>
+</html>

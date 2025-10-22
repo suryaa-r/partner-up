@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Up - Mobile App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #FFF7F2;
+            color: #2C2C2C;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 400px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #F43657, #FF6B8A);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .page {
+            display: none;
+            padding: 20px;
+            min-height: calc(100vh - 140px);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2C2C2C;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E5E5E5;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #F43657;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #F43657;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background: #E02A47;
+        }
+
+        .btn-secondary {
+            background: #7A7A7A;
+        }
+
+        .btn-secondary:hover {
+            background: #666;
+        }
+
+        .trip-card {
+            background: white;
+            border: 2px solid #E5E5E5;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .trip-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #F43657;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .trip-info h3 {
+            color: #2C2C2C;
+            margin-bottom: 5px;
+        }
+
+        .trip-route {
+            color: #7A7A7A;
+            font-size: 14px;
+        }
+
+        .trip-details {
+            margin: 15px 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .interests {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .interest-tag {
+            background: #FFF7F2;
+            color: #F43657;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            border: 1px solid #F43657;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-top: 1px solid #E5E5E5;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+        }
+
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 5px;
+            color: #7A7A7A;
+            font-size: 12px;
+        }
+
+        .nav-item.active {
+            color: #F43657;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+
+        #camera {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .capture-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #F43657;
+            border: 4px solid white;
+            cursor: pointer;
+        }
+
+        .success-message {
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .star {
+            font-size: 30px;
+            color: #E5E5E5;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .star.active {
+            color: #FFD700;
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>🚗 Partner Up</h1>
+            <p>Smart • Safe • Social</p>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login-page" class="page active">
+            <h2 style="margin-bottom: 20px;">Welcome Back!</h2>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="login-phone" placeholder="+91 98765 43210">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="Enter password">
+            </div>
+            <button class="btn" onclick="login()">Login</button>
+            <button class="btn btn-secondary" onclick="showPage('register-page')">New User? Register</button>
+        </div>
+
+        <!-- Register Page -->
+        <div id="register-page" class="page">
+            <h2 style="margin-bottom: 20px;">Create Account</h2>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="reg-name" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="reg-phone" placeholder="+91 98765 43210">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-password" placeholder="Create password">
+            </div>
+            <button class="btn" onclick="register()">Register</button>
+            <button class="btn btn-secondary" onclick="showPage('login-page')">Already have account? Login</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard-page" class="page">
+            <h2 style="margin-bottom: 20px;">Dashboard</h2>
+            <div class="trip-card">
+                <h3>Welcome to Partner Up!</h3>
+                <p style="margin: 10px 0; color: #7A7A7A;">Find travel companions and share your journey safely.</p>
+                <button class="btn" onclick="showPage('create-trip-page')">Create Trip</button>
+            </div>
+            
+            <div class="trip-card">
+                <h3>Complete Your Profile</h3>
+                <p style="margin: 10px 0; color: #7A7A7A;">Add photos and interests to find better matches.</p>
+                <button class="btn btn-secondary" onclick="showPage('profile-page')">Update Profile</button>
+            </div>
+        </div>
+
+        <!-- Create Trip -->
+        <div id="create-trip-page" class="page">
+            <h2 style="margin-bottom: 20px;">Create Trip</h2>
+            <div class="form-group">
+                <label>From</label>
+                <input type="text" id="trip-from" placeholder="Pickup location">
+            </div>
+            <div class="form-group">
+                <label>To</label>
+                <input type="text" id="trip-to" placeholder="Destination">
+            </div>
+            <div class="form-group">
+                <label>Date & Time</label>
+                <input type="datetime-local" id="trip-datetime">
+            </div>
+            <div class="form-group">
+                <label>Max Cost (₹)</label>
+                <input type="number" id="trip-cost" placeholder="500">
+            </div>
+            <button class="btn" onclick="createTrip()">Create Trip</button>
+        </div>
+
+        <!-- Find Trips -->
+        <div id="find-trips-page" class="page">
+            <h2 style="margin-bottom: 20px;">Available Trips</h2>
+            <div id="trips-list">
+                <!-- Sample trips will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Profile -->
+        <div id="profile-page" class="page">
+            <h2 style="margin-bottom: 20px;">My Profile</h2>
+            <div class="form-group">
+                <label>Profile Photo</label>
+                <button class="btn btn-secondary" onclick="takePhoto()">Take Photo</button>
+            </div>
+            <div class="camera-container" id="camera-container" style="display: none;">
+                <video id="camera" autoplay></video>
+                <div class="capture-btn" onclick="capturePhoto()"></div>
+            </div>
+            <div class="form-group">
+                <label>Bio</label>
+                <textarea id="profile-bio" rows="3" placeholder="Tell others about yourself..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Interests</label>
+                <input type="text" id="profile-interests" placeholder="Music, Movies, Sports (comma separated)">
+            </div>
+            <button class="btn" onclick="updateProfile()">Update Profile</button>
+        </div>
+
+        <!-- KYC -->
+        <div id="kyc-page" class="page">
+            <h2 style="margin-bottom: 20px;">KYC Verification</h2>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="kyc-name" value="John Doe">
+            </div>
+            <div class="form-group">
+                <label>ID Number</label>
+                <input type="text" id="kyc-id" value="1234567890">
+            </div>
+            <div class="form-group">
+                <label>Take Selfie</label>
+                <button class="btn btn-secondary" onclick="takeKYCPhoto()">Take Selfie</button>
+            </div>
+            <div class="camera-container" id="kyc-camera-container" style="display: none;">
+                <video id="kyc-camera" autoplay></video>
+                <div class="capture-btn" onclick="captureKYCPhoto()"></div>
+            </div>
+            <button class="btn" onclick="submitKYC()">Submit KYC</button>
+        </div>
+
+        <!-- Trip History -->
+        <div id="history-page" class="page">
+            <h2 style="margin-bottom: 20px;">Trip History</h2>
+            <div class="trip-card">
+                <div class="trip-header">
+                    <div class="profile-pic">A</div>
+                    <div class="trip-info">
+                        <h3>Trip with Alice</h3>
+                        <div class="trip-route">Koramangala → Airport</div>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <span>Date:</span>
+                    <span>Dec 15, 2024</span>
+                </div>
+                <div class="detail-row">
+                    <span>Cost:</span>
+                    <span>₹250</span>
+                </div>
+                <button class="btn btn-secondary" onclick="rateTrip('Alice')">Rate Trip</button>
+            </div>
+        </div>
+
+        <!-- Rating Modal -->
+        <div id="rating-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 300px;">
+                <h3 style="text-align: center; margin-bottom: 20px;">Rate Your Trip</h3>
+                <div class="rating-stars">
+                    <span class="star" onclick="setRating(1)">★</span>
+                    <span class="star" onclick="setRating(2)">★</span>
+                    <span class="star" onclick="setRating(3)">★</span>
+                    <span class="star" onclick="setRating(4)">★</span>
+                    <span class="star" onclick="setRating(5)">★</span>
+                </div>
+                <textarea placeholder="Add a comment..." style="width: 100%; padding: 10px; border: 1px solid #E5E5E5; border-radius: 8px; margin-bottom: 15px;"></textarea>
+                <button class="btn" onclick="submitRating()">Submit Rating</button>
+                <button class="btn btn-secondary" onclick="closeRating()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('dashboard-page')">
+                <div class="nav-icon">🏠</div>
+                <div>Home</div>
+            </div>
+            <div class="nav-item" onclick="showPage('find-trips-page')">
+                <div class="nav-icon">🔍</div>
+                <div>Find</div>
+            </div>
+            <div class="nav-item" onclick="showPage('create-trip-page')">
+                <div class="nav-icon">➕</div>
+                <div>Create</div>
+            </div>
+            <div class="nav-item" onclick="showPage('profile-page')">
+                <div class="nav-icon">👤</div>
+                <div>Profile</div>
+            </div>
+            <div class="nav-item" onclick="showPage('history-page')">
+                <div class="nav-icon">📋</div>
+                <div>History</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentRating = 0;
+
+        // Sample data
+        const sampleTrips = [
+            {
+                id: 1,
+                user: "Alice",
+                from: "Koramangala",
+                to: "Airport",
+                time: "2:00 PM",
+                cost: "₹300",
+                interests: ["Music", "Travel"],
+                bio: "Love traveling and meeting new people!"
+            },
+            {
+                id: 2,
+                user: "Bob",
+                from: "Whitefield",
+                to: "MG Road",
+                time: "6:30 PM",
+                cost: "₹200",
+                interests: ["Tech", "Coffee"],
+                bio: "Software engineer who enjoys good conversations"
+            }
+        ];
+
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update nav
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Load trips if showing find trips page
+            if (pageId === 'find-trips-page') {
+                loadTrips();
+            }
+        }
+
+        function login() {
+            const phone = document.getElementById('login-phone').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (phone && password) {
+                // Store user data locally
+                currentUser = { phone, name: "User" };
+                localStorage.setItem('partnerup_user', JSON.stringify(currentUser));
+                showPage('dashboard-page');
+                showSuccess("Login successful!");
+            } else {
+                alert("Please fill all fields");
+            }
+        }
+
+        function register() {
+            const name = document.getElementById('reg-name').value;
+            const phone = document.getElementById('reg-phone').value;
+            const password = document.getElementById('reg-password').value;
+            
+            if (name && phone && password) {
+                // Store user data locally
+                currentUser = { name, phone };
+                localStorage.setItem('partnerup_user', JSON.stringify(currentUser));
+                showPage('dashboard-page');
+                showSuccess("Registration successful!");
+            } else {
+                alert("Please fill all fields");
+            }
+        }
+
+        function createTrip() {
+            const from = document.getElementById('trip-from').value;
+            const to = document.getElementById('trip-to').value;
+            const datetime = document.getElementById('trip-datetime').value;
+            const cost = document.getElementById('trip-cost').value;
+            
+            if (from && to && datetime && cost) {
+                showSuccess("Trip created successfully!");
+                showPage('dashboard-page');
+            } else {
+                alert("Please fill all fields");
+            }
+        }
+
+        function loadTrips() {
+            const tripsList = document.getElementById('trips-list');
+            tripsList.innerHTML = '';
+            
+            sampleTrips.forEach(trip => {
+                const tripCard = document.createElement('div');
+                tripCard.className = 'trip-card';
+                tripCard.innerHTML = `
+                    <div class="trip-header">
+                        <div class="profile-pic">${trip.user[0]}</div>
+                        <div class="trip-info">
+                            <h3>${trip.user}</h3>
+                            <div class="trip-route">${trip.from} → ${trip.to}</div>
+                        </div>
+                    </div>
+                    <div class="trip-details">
+                        <div class="detail-row">
+                            <span>Time:</span>
+                            <span>${trip.time}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span>Cost:</span>
+                            <span>${trip.cost}</span>
+                        </div>
+                        <p style="margin: 10px 0; color: #7A7A7A; font-size: 14px;">${trip.bio}</p>
+                        <div class="interests">
+                            ${trip.interests.map(interest => `<span class="interest-tag">${interest}</span>`).join('')}
+                        </div>
+                    </div>
+                    <button class="btn" onclick="joinTrip(${trip.id})">Join Trip</button>
+                `;
+                tripsList.appendChild(tripCard);
+            });
+        }
+
+        function joinTrip(tripId) {
+            showSuccess("Trip joined successfully! Check your messages.");
+        }
+
+        function takePhoto() {
+            const container = document.getElementById('camera-container');
+            const video = document.getElementById('camera');
+            
+            container.style.display = 'block';
+            
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    video.srcObject = stream;
+                })
+                .catch(err => {
+                    alert("Camera access denied");
+                });
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('camera');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            // Stop camera
+            video.srcObject.getTracks().forEach(track => track.stop());
+            document.getElementById('camera-container').style.display = 'none';
+            
+            showSuccess("Photo captured!");
+        }
+
+        function takeKYCPhoto() {
+            const container = document.getElementById('kyc-camera-container');
+            const video = document.getElementById('kyc-camera');
+            
+            container.style.display = 'block';
+            
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    video.srcObject = stream;
+                })
+                .catch(err => {
+                    alert("Camera access denied");
+                });
+        }
+
+        function captureKYCPhoto() {
+            const video = document.getElementById('kyc-camera');
+            
+            // Stop camera
+            video.srcObject.getTracks().forEach(track => track.stop());
+            document.getElementById('kyc-camera-container').style.display = 'none';
+            
+            showSuccess("Selfie captured!");
+        }
+
+        function submitKYC() {
+            showSuccess("KYC submitted successfully! Verification in progress.");
+            showPage('dashboard-page');
+        }
+
+        function updateProfile() {
+            showSuccess("Profile updated successfully!");
+        }
+
+        function rateTrip(userName) {
+            document.getElementById('rating-modal').style.display = 'block';
+        }
+
+        function setRating(rating) {
+            currentRating = rating;
+            document.querySelectorAll('.star').forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function submitRating() {
+            if (currentRating > 0) {
+                showSuccess("Rating submitted successfully!");
+                closeRating();
+            } else {
+                alert("Please select a rating");
+            }
+        }
+
+        function closeRating() {
+            document.getElementById('rating-modal').style.display = 'none';
+            currentRating = 0;
+            document.querySelectorAll('.star').forEach(star => {
+                star.classList.remove('active');
+            });
+        }
+
+        function showSuccess(message) {
+            const existingMessage = document.querySelector('.success-message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+            
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+            
+            const activePage = document.querySelector('.page.active');
+            activePage.insertBefore(successDiv, activePage.firstChild);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('partnerup_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showPage('dashboard-page');
+            }
+            
+            // Set default datetime to current time + 1 hour
+            const now = new Date();
+            now.setHours(now.getHours() + 1);
+            const datetime = now.toISOString().slice(0, 16);
+            document.getElementById('trip-datetime').value = datetime;
+        });
+    </script>
+</body>
+</html>
